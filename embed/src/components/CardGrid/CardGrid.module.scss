@@ -57,10 +57,15 @@
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   }
 
-  // Standalone the box is the site header's 1264px, where 180px gives six 184px
-  // columns that cut most Sora titles; 240px gives four, like the other tabs.
-  :global(:root[data-standalone]) .grid-docx,
-  :global(:root[data-standalone]) .grid-pdf {
+  // Standalone: 240px auto-fill gives 2–4 columns, then six once the site header's
+  // 1264px box is full. Never five, which 24 per page does not divide.
+  :global(:root[data-standalone]) .grid {
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+
+@media (min-width: 1312px) {
+  :global(:root[data-standalone]) .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
