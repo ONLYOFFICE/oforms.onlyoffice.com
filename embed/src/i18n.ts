@@ -43,14 +43,14 @@ export const NAMESPACES = [
   "MainTemplate",
   "SearchInput",
   "TemplateModal",
-  "searchresult",
+  "NoResultsFound",
   "embed",
 ] as const;
 
 // All 9 locales are bundled rather than fetched: it is only ~27 KB in total,
 // and it means switching language needs no network at all.
 const modules = import.meta.glob(
-  "../../public/locales/*/{MainTemplate,SearchInput,TemplateModal,searchresult,embed}.json",
+  "../../public/locales/*/{MainTemplate,SearchInput,TemplateModal,NoResultsFound,embed}.json",
   { eager: true, import: "default" },
 ) as Record<string, Record<string, string>>;
 

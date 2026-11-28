@@ -42,7 +42,7 @@ interface IEmptyStateProps {
 }
 
 const EmptyState = ({ onClearFilters, hasFilters }: IEmptyStateProps) => {
-  const { t } = useTranslation("searchresult");
+  const { t } = useTranslation("NoResultsFound");
   const { t: tMain } = useTranslation("MainTemplate");
 
   return (
