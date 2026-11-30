@@ -135,25 +135,10 @@ run_app_container() {
     docker run -d --log-driver=awslogs --log-opt awslogs-region=$AWSLOGS_REGION --log-opt awslogs-group=$AWSLOGS_GROUP --log-opt awslogs-stream=$AWSLOGS_STREAM --name "$APP_NAME" --publish "0.0.0.0:$EXPOSE_PORT:30000" -v "$APP_DIR:$APP_DIR" -w "$APP_DIR" --restart always "$DOCKER_CONTAINER_TAG" npm run server
 }
 
-if docker container inspect "$APP_NAME" > /dev/null 2>&1; then
-    # Compare image IDs: the tag may point to a newer image after pull
-    CONTAINER_IMAGE_ID=$(docker container inspect "$APP_NAME" -f '{{.Image}}')
-    CURRENT_IMAGE_ID=$(docker image inspect "$DOCKER_CONTAINER_TAG" -f '{{.Id}}')
-
-    if [ "$CONTAINER_IMAGE_ID" == "$CURRENT_IMAGE_ID" ]; then
-        log_step "Starting existing container: $APP_NAME (image: $CURRENT_IMAGE_ID)"
-        docker start "$APP_NAME"
-    else
-        # Recreate the container if the image has changed
-        log_step "Image changed ($CONTAINER_IMAGE_ID -> $CURRENT_IMAGE_ID), recreating container: $APP_NAME"
-        docker rm -f "$APP_NAME"
-        run_app_container
-    fi
-else
-        # Build and run a new container if it doesn't exist
-    log_step "Creating new container: $APP_NAME (image: $DOCKER_CONTAINER_TAG)"
-    run_app_container
-fi
+# Recreate every time: docker start would keep the old container's command (npm run start).
+docker rm -f "$APP_NAME" > /dev/null 2>&1
+log_step "Creating container: $APP_NAME (image: $DOCKER_CONTAINER_TAG)"
+run_app_container
 
 # Send success notification
 send_telegram_notification "SUCCESS"
