@@ -36,7 +36,7 @@
 /**
  * Copies template files from a DocSpace room to S3 and renders their previews.
  *
- * Room layout, as import-docspace.mjs writes it: <locale>/<ext>/<slug>.<ext>.
+ * Room layout: <locale>/<ext>/<slug>.<ext>.
  * Objects are <locale>/<ext>/<docspace id>.<ext> under FILES_BUCKET_URL, overwritten
  * in place. A file is uploaded when it is missing or was saved in DocSpace after the
  * object was uploaded. Before upload, files lose their author, last editor and catalog
