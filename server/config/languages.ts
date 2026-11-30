@@ -33,7 +33,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-const languages = [
+export const languages = [
   {
     key: "en-US",
     shortKey: "en",
@@ -80,5 +80,3 @@ const languages = [
     longKey: "عربي",
   },
 ];
-
-module.exports = { languages };

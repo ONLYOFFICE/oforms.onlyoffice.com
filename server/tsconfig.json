@@ -2,8 +2,7 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "types": ["node"],
-    "lib": ["ES2022", "DOM"],
-    "allowJs": true
+    "lib": ["ES2022", "DOM"]
   },
   "include": ["**/*.ts"]
 }

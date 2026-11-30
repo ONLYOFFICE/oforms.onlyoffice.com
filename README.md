@@ -139,7 +139,7 @@ tag in the deployed `index.html`; a local build stamps its own time.
 
 `server/` is the API that outlived the Next site: what installed clients and Document
 Server call. Plain `node:http`, one bundled file (`npm run build:server` →
-`dist-server/index.js`, ~49 KB, no dependencies; `npm run server` runs it).
+`dist-server/index.js` built by esbuild, ~47 KB, no dependencies; `npm run server` runs it).
 
 | Route | Caller |
 |---|---|
