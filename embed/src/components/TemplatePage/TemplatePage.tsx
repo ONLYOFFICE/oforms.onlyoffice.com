@@ -31,15 +31,9 @@
  * Public License v3.
  *
  * SPDX-License-Identifier: AGPL-3.0-only
- */ import { useEffect, useLayoutEffect, useState } from "react";
+ */ import { useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  catalogHref,
-  fileUrl,
-  loadCatalog,
-  pageImageUrl,
-  pageUrl,
-} from "../../data";
+import { catalogHref, fileUrl, pageImageUrl } from "../../data";
 import { extOf, type ITemplate } from "../../types";
 import { isRtlLocale, type Locale } from "../../locale";
 import { TemplateDetails } from "../TemplateModal/TemplateDetails";
@@ -47,55 +41,15 @@ import modal from "../TemplateModal/TemplateModal.module.scss";
 import styles from "./TemplatePage.module.scss";
 
 interface ITemplatePageProps {
-  slug: string;
+  // Null when the slug is not in the catalog.
+  template: ITemplate | null;
   lang: Locale;
   locale: Locale;
 }
 
-const setMeta = (
-  selector: string,
-  create: () => HTMLElement,
-  attr: string,
-  value: string,
-) => {
-  let node = document.head.querySelector<HTMLElement>(selector);
-  if (!node) {
-    node = create();
-    document.head.append(node);
-  }
-  node.setAttribute(attr, value);
-};
-
-const element = (tag: string, attrs: Record<string, string>) => () => {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(attrs))
-    node.setAttribute(key, value);
-  return node;
-};
-
-// The site's form page head: `seo-title | ONLYOFFICE`, `seo-description`, a canonical
-// in the template's own language. Set from script, so only a rendering crawler sees it.
-function applyHead(template: ITemplate, lang: Locale) {
-  const { meta } = template;
-  document.title = `${meta["seo-title"] || meta["card-title"]} | ONLYOFFICE`;
-  setMeta(
-    'meta[name="description"]',
-    element("meta", { name: "description" }),
-    "content",
-    meta["seo-description"] || meta["card-text"] || meta.description,
-  );
-  setMeta(
-    'link[rel="canonical"]',
-    element("link", { rel: "canonical" }),
-    "href",
-    new URL(pageUrl(template, lang, lang), location.href).href,
-  );
-}
-
-const TemplatePage = ({ slug, lang, locale }: ITemplatePageProps) => {
+// The head (title, description, canonical) is written by the prerender, not here.
+const TemplatePage = ({ template, lang, locale }: ITemplatePageProps) => {
   const { t } = useTranslation("embed");
-  const [template, setTemplate] = useState<ITemplate | null | undefined>();
-  const [failed, setFailed] = useState(false);
 
   // As App does: a layout effect, or `ar` paints one LTR frame first.
   useLayoutEffect(() => {
@@ -103,38 +57,13 @@ const TemplatePage = ({ slug, lang, locale }: ITemplatePageProps) => {
     document.documentElement.dir = isRtlLocale(locale) ? "rtl" : "ltr";
   }, [locale]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    loadCatalog(lang, controller.signal)
-      .then((list) => {
-        const found = list.find((item) => item.meta.slug === slug) ?? null;
-        setTemplate(found);
-        if (found) applyHead(found, lang);
-        else
-          setMeta(
-            'meta[name="robots"]',
-            element("meta", { name: "robots" }),
-            "content",
-            "noindex",
-          );
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
-      });
-    return () => controller.abort();
-  }, [slug, lang]);
-
   return (
     <main className={styles.page}>
       <a className={styles.back} href={catalogHref(lang, locale)}>
         {t("BrowseAllTemplates", { ns: "MainTemplate" })}
       </a>
 
-      {failed ? (
-        <p className={styles.notice}>{t("LoadFailed")}</p>
-      ) : template === undefined ? (
-        <p className={styles.notice}>{t("Loading")}</p>
-      ) : template === null ? (
+      {template === null ? (
         <p className={styles.notice}>{t("TemplateNotFound")}</p>
       ) : (
         <TemplateDetails

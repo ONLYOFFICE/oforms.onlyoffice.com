@@ -34,6 +34,7 @@
  */
 
 import { readDesktopLang } from "./desktopVars";
+import { isStandalone } from "./env";
 import {
   isLocale,
   normalizeLocale,
@@ -64,9 +65,9 @@ export interface ICatalogQuery {
 const params = () => new URLSearchParams(window.location.search);
 
 // Standalone, no type is the start page: one row per format.
-const DEFAULT_TYPE =
-  "standalone" in document.documentElement.dataset ? "" : TYPE_ORDER[0];
+export const defaultType = () => (isStandalone() ? "" : TYPE_ORDER[0]);
 
+/** Browser only: the url, Desktop's language and the stored pick. */
 export function readQuery(): ICatalogQuery {
   const p = params();
   const page = Number.parseInt(p.get("page") ?? "1", 10);
@@ -74,7 +75,7 @@ export function readQuery(): ICatalogQuery {
 
   return {
     q: (p.get("q") ?? "").trim(),
-    type: allowedOr(p.get("type"), TYPE_ORDER, DEFAULT_TYPE),
+    type: allowedOr(p.get("type"), TYPE_ORDER, defaultType()),
     category: p.get("category") ?? "",
     purpose: allowedOr(p.get("purpose"), PURPOSE_ORDER, ""),
     page: Number.isFinite(page) && page > 0 ? page : 1,

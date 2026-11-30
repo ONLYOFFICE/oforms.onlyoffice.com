@@ -72,7 +72,11 @@ function formatDate(value: string | undefined, locale: string): string | null {
 
   let format = dateFormats.get(locale);
   if (!format) {
-    format = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
+    // UTC: the prerender's day must be the reader's, or hydration mismatches.
+    format = new Intl.DateTimeFormat(locale, {
+      dateStyle: "long",
+      timeZone: "UTC",
+    });
     dateFormats.set(locale, format);
   }
   return format.format(date);

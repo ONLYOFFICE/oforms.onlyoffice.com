@@ -70,9 +70,9 @@ const stampVersion = () => ({
 export default defineConfig({
   plugins: [react(), stampVersion()],
 
-  // Relative, so the same build works from a GitHub Pages sub-path, a custom
-  // domain, or a plain directory — without knowing the deploy path up front.
-  base: "./",
+  // Absolute: prerendered pages live in folders (`/de/<slug>/`), where `./assets`
+  // would resolve under the page's own path.
+  base: "/",
 
   define: {
     "process.env.EMBED_DATA_URL": JSON.stringify(DATA_URL),
@@ -104,6 +104,10 @@ export default defineConfig({
 
   // Copied verbatim into the build output — currently just _headers.
   publicDir: r("./static"),
+
+  // The kit's `next/*` requires must go through the aliases above, and Node cannot
+  // import its CSS, so the prerender bundles it instead of loading it from node_modules.
+  ssr: { noExternal: ["onlyoffice-react-ui-kit"] },
 
   build: {
     outDir: "dist",

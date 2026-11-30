@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-ssr/
 NOTES.md
 TODO.md
 CLAUDE.md

@@ -33,6 +33,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import { getEnv } from "./env";
 import type { Locale } from "./locale";
 import {
   extOf,
@@ -45,13 +46,6 @@ import {
 
 const DATA_URL = (process.env.EMBED_DATA_URL || "").replace(/\/$/, "");
 
-// Read from index.html rather than baked into the bundle, so the bundle's hash and its
-// immutable cache entry outlive a catalog change.
-const DATA_VERSION =
-  document
-    .querySelector<HTMLMetaElement>('meta[name="embed-data-version"]')
-    ?.content || "dev";
-
 // fetch never times out on its own: without this, a stalled response would
 // keep the loading state up forever instead of retrying and showing the error.
 const FETCH_TIMEOUT_MS = 15000;
@@ -59,17 +53,17 @@ const FETCH_TIMEOUT_MS = 15000;
 const RETRIES = 2;
 
 export const catalogUrl = (locale: Locale) =>
-  `${DATA_URL}/${locale}.json?v=${DATA_VERSION}`;
+  `${DATA_URL}/${locale}.json?v=${getEnv().dataVersion}`;
 
 // data/, files/ and images/ are siblings in the bucket.
-const ROOT = new URL("../", new URL(`${DATA_URL}/`, location.href));
+const root = () => new URL("../", new URL(`${DATA_URL}/`, getEnv().base));
 
 // Desktop picks the editor from everything after the URL's last dot.
 export const fileUrl = (template: ITemplate) =>
-  `${ROOT}files/${template.path}?v=${template.version}.${extOf(template)}`;
+  `${root()}files/${template.path}?v=${template.version}.${extOf(template)}`;
 
 const withQuery = (params: Record<string, string>) =>
-  `${location.pathname}?${new URLSearchParams(params)}`;
+  `?${new URLSearchParams(params)}`;
 
 // The catalog's language is `lang`, dropped when it follows the page's.
 const languages = (lang: Locale, locale: Locale): Record<string, string> =>
@@ -83,11 +77,11 @@ export const catalogHref = (lang: Locale, locale: Locale) =>
   withQuery(languages(lang, locale));
 
 export const pageImageUrl = ({ path, version }: ITemplate) =>
-  `${ROOT}images/${path.slice(0, path.lastIndexOf("."))}.page.1.webp?v=${version}`;
+  `${root()}images/${path.slice(0, path.lastIndexOf("."))}.page.1.webp?v=${version}`;
 
 export const previewUrl = ({ path, pages, version }: ITemplate) =>
   pages > 0
-    ? `${ROOT}images/${path.slice(0, path.lastIndexOf("."))}.card.webp?v=${version}`
+    ? `${root()}images/${path.slice(0, path.lastIndexOf("."))}.card.webp?v=${version}`
     : "";
 
 const isTemplate = (record: IRoomRecord): record is ITemplate =>
@@ -96,7 +90,7 @@ const isTemplate = (record: IRoomRecord): record is ITemplate =>
   isAllowedType(extOf(record as ITemplate));
 
 // The room lists newest `added` first; the stable sort keeps that within each half.
-const toTemplates = (records: IRoomRecord[]): ITemplate[] =>
+export const toTemplates = (records: IRoomRecord[]): ITemplate[] =>
   records
     .filter(isTemplate)
     .sort(

@@ -34,30 +34,55 @@
  */ import "./styles/tokens.css";
 import "./styles/base.css";
 
-import { StrictMode, Suspense, lazy } from "react";
-import { createRoot } from "react-dom/client";
-import { App } from "./App";
-import { TemplatePage } from "./components/TemplatePage/TemplatePage";
+import { lazy } from "react";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { Root, pageKey, type IChrome, type TPage } from "./Root";
+import { configureEnv, isStandalone, readBrowserEnv } from "./env";
+import { loadCatalog } from "./data";
 import { initI18n } from "./i18n";
 import { readQuery } from "./query";
+import type { Locale } from "./locale";
+import type { ITemplate } from "./types";
 
-// Opened directly rather than framed: the website's header and footer, in their
-// own chunk so Desktop never downloads them. `index.html` sets the flag.
-const standalone = "standalone" in document.documentElement.dataset;
+// Separate chunks, fetched only standalone: Desktop never downloads them.
 const site = () => import("./site/Site");
-const SiteHeader = lazy(() => site().then((m) => ({ default: m.SiteHeader })));
-const SiteFooter = lazy(() => site().then((m) => ({ default: m.SiteFooter })));
-const SiteAnnounce = lazy(() =>
-  import("./site/Announce").then((m) => ({ default: m.SiteAnnounce })),
-);
+const chrome: IChrome = {
+  Announce: lazy(() =>
+    import("./site/Announce").then((m) => ({ default: m.SiteAnnounce })),
+  ),
+  Header: lazy(() => site().then((m) => ({ default: m.SiteHeader }))),
+  Footer: lazy(() => site().then((m) => ({ default: m.SiteFooter }))),
+};
+
+// Written by the prerender next to the HTML it rendered.
+interface IPrerendered {
+  key: string;
+  template?: ITemplate | null;
+}
+
+function readPrerendered(): IPrerendered | null {
+  const node = document.getElementById("embed-state");
+  try {
+    return node ? (JSON.parse(node.textContent ?? "") as IPrerendered) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function findTemplate(lang: Locale, slug: string) {
+  try {
+    const list = await loadCatalog(lang);
+    return list.find((item) => item.meta.slug === slug) ?? null;
+  } catch {
+    return null;
+  }
+}
 
 async function start(): Promise<void> {
-  const { locale, lang } = readQuery();
-  // Standalone only: in a frame a card opens the modal and never links here.
-  const slug = standalone
-    ? new URLSearchParams(location.search).get("template")
-    : null;
-  await initI18n(locale);
+  configureEnv(readBrowserEnv());
+  const query = readQuery();
+  const lang = query.lang || query.locale;
+  await initI18n(query.locale);
 
   const container = document.getElementById("root");
   if (!container) {
@@ -65,30 +90,35 @@ async function start(): Promise<void> {
     return;
   }
 
-  createRoot(container).render(
-    <StrictMode>
-      {standalone ? (
-        <>
-          <Suspense fallback={<div className="site-announce-slot" />}>
-            <SiteAnnounce locale={locale} />
-          </Suspense>
-          <Suspense fallback={<div className="site-header-slot" />}>
-            <SiteHeader locale={locale} />
-          </Suspense>
-          {slug ? (
-            <TemplatePage slug={slug} lang={lang || locale} locale={locale} />
-          ) : (
-            <App />
-          )}
-          <Suspense fallback={null}>
-            <SiteFooter locale={locale} />
-          </Suspense>
-        </>
-      ) : (
-        <App />
-      )}
-    </StrictMode>,
-  );
+  const prerendered = readPrerendered();
+  // Standalone only: in a frame a card opens the modal and never links here.
+  const slug = isStandalone()
+    ? new URLSearchParams(location.search).get("template")
+    : null;
+
+  const page: TPage = slug
+    ? { kind: "template", slug, template: null, lang, locale: query.locale }
+    : { kind: "catalog", query };
+  const reuse = isStandalone() && prerendered?.key === pageKey(page);
+
+  if (page.kind === "template") {
+    page.template =
+      reuse && prerendered?.template !== undefined
+        ? prerendered.template
+        : await findTemplate(lang, page.slug);
+  } else if (isStandalone()) {
+    // Preloaded by index.html; awaited so the first render already has the cards,
+    // as the prerendered HTML does. On failure App shows its own error and retry.
+    page.catalog = await loadCatalog(lang).catch(() => undefined);
+  }
+
+  const tree = <Root page={page} chrome={chrome} />;
+  if (reuse && (page.kind === "template" || page.catalog)) {
+    hydrateRoot(container, tree);
+  } else {
+    container.replaceChildren();
+    createRoot(container).render(tree);
+  }
 }
 
 void start();

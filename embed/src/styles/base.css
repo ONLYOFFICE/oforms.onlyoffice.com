@@ -108,6 +108,12 @@ a {
   background-color: #ffffff;
 }
 
+/* Prerendered pages carry the website's chrome; a frame or Desktop shows that HTML until
+   the page is rebuilt without it, and must not paint it meanwhile. */
+:root:not([data-standalone]) .site-only {
+  display: none;
+}
+
 /* The announce banner's and site header's own heights, held while their chunks load so the
    catalog does not jump. */
 .site-announce-slot {

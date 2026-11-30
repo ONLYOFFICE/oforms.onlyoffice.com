@@ -61,7 +61,8 @@ import {
   storeLang,
   type Locale,
 } from "./locale";
-import { readQuery, writeQuery, type ICatalogQuery } from "./query";
+import { writeQuery, type ICatalogQuery } from "./query";
+import { isStandalone } from "./env";
 import { notifyReady, onHostMessage, requestOpenTemplate } from "./bridge";
 import { applyTheme, isTheme } from "./theme";
 import { PURPOSE_ORDER, purposeOf, type ITemplate } from "./types";
@@ -69,23 +70,34 @@ import styles from "./App.module.scss";
 
 const PAGE_SIZE = 24;
 
-// Opened directly, the page needs a heading saying what it is; in a frame the host
-// already does.
-const STANDALONE = "standalone" in document.documentElement.dataset;
-
 const LANGUAGE_OPTIONS = LANGUAGES.map((item) => ({
   value: item.shortKey,
   label: item.longKey,
   lang: item.shortKey,
 }));
 
-const App = () => {
+interface IAppProps {
+  initialQuery: ICatalogQuery;
+  // Prerendered pages get the catalog before render, so the first frame matches
+  // the HTML; without it the catalog is fetched after mount.
+  initialCatalog?: ITemplate[];
+}
+
+const App = ({ initialQuery, initialCatalog }: IAppProps) => {
   const { t } = useTranslation("embed");
 
-  const [query, setQuery] = useState<ICatalogQuery>(readQuery);
-  const [templates, setTemplates] = useState<ITemplate[]>([]);
+  // Opened directly, the page needs a heading saying what it is; in a frame the
+  // host already does.
+  const standalone = isStandalone();
+
+  const [query, setQuery] = useState<ICatalogQuery>(initialQuery);
+  const [templates, setTemplates] = useState<ITemplate[]>(initialCatalog ?? []);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
-    "loading",
+    initialCatalog ? "ready" : "loading",
+  );
+  // The catalog the page started with; refetched only once the language changes.
+  const loadedLang = useRef(
+    initialCatalog ? initialQuery.lang || initialQuery.locale : null,
   );
   const [selected, setSelected] = useState<ITemplate | null>(null);
   // Bumped to re-run the fetch when the locale has not changed (retry).
@@ -126,6 +138,8 @@ const App = () => {
 
   // Only ever one catalog at a time, so no caching layer is needed.
   useEffect(() => {
+    if (loadedLang.current === lang && reloadToken === 0) return;
+    loadedLang.current = null;
     const controller = new AbortController();
     setStatus("loading");
 
@@ -228,7 +242,7 @@ const App = () => {
       : filtered;
   }, [templates, query.type, category, query.purpose, query.q]);
 
-  const hrefOf = STANDALONE
+  const hrefOf = standalone
     ? (template: ITemplate) => pageUrl(template, lang, query.locale)
     : undefined;
 
@@ -252,7 +266,7 @@ const App = () => {
       <header
         className={clsx(styles.header, scrolled && styles["header-scrolled"])}
       >
-        {STANDALONE && (
+        {standalone && (
           <h1 className={styles.title}>
             {t("FreeDocumentTemplatesAndFillableForms", { ns: "MainTemplate" })}
           </h1>
@@ -297,7 +311,7 @@ const App = () => {
           <TypeFilter
             selected={query.type}
             onSelect={(ext) => filter({ type: ext })}
-            withAll={STANDALONE}
+            withAll={standalone}
           />
         </div>
       </header>
