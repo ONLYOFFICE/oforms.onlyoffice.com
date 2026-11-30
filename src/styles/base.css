@@ -100,8 +100,9 @@ a {
 }
 
 :root[data-standalone] {
-  /* The site header's font; @font-face is in the site chunk, so this swaps in when it loads. */
-  --font-family-base: "Sora", "Segoe UI", Arial, Helvetica, sans-serif;
+  /* The kit's header, footer and announce line ask for Sora or Inter through this; the
+     site uses the system stack instead, so no font is downloaded. */
+  --new-design-font-family: var(--font-family-base);
 }
 
 :root[data-standalone] body {
