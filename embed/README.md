@@ -76,6 +76,13 @@ in `src/site/` — and the whole document scrolls. They load as a separate chunk
 so a framed page never fetches them. Their links point at `EMBED_SITE_URL`
 (default `https://www.onlyoffice.com`).
 
+`/editor?lang=<ui>&formlang=<template's language>&filename=<slug>` fills a template
+online, as the website's "Fill out" did. The page signs the Document Server config
+itself (HS256 via Web Crypto), so it needs `EMBED_DOCSERVICE_URL` and
+`EMBED_DOCSERVICE_SECRET` at build time. **The secret ends up in the public
+bundle**: it must be a Document Server's that serves only these templates. Without
+the two settings the page says the template could not be loaded.
+
 ## Host bridge
 
 Cross-origin (host `file://`, page `https://`), so the page cannot reach

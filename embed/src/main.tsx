@@ -91,15 +91,32 @@ function templatePage(slug: string, lang: Locale): TPage {
   };
 }
 
+// The site's editor link: `?lang=` the interface, `?formlang=` the template's
+// language when it differs, `?filename=` its slug.
+function editorPage(): TPage {
+  const params = new URLSearchParams(location.search);
+  const ui = params.get("lang");
+  const locale = isLocale(ui) ? ui : "en";
+  const form = params.get("formlang");
+  return {
+    kind: "editor",
+    filename: params.get("filename") ?? "",
+    lang: isLocale(form) ? form : locale,
+    locale,
+  };
+}
+
 async function start(): Promise<void> {
   configureEnv(readBrowserEnv());
 
   // Standalone only: in a frame a card opens the modal and never links to a page.
   const path = isStandalone() ? parsePath(location.pathname) : null;
   const page: TPage =
-    path?.slug && !isCategory(path.slug)
-      ? templatePage(path.slug, path.locale ?? "en")
-      : { kind: "catalog", query: readQuery() };
+    path?.slug === "editor"
+      ? editorPage()
+      : path?.slug && !isCategory(path.slug)
+        ? templatePage(path.slug, path.locale ?? "en")
+        : { kind: "catalog", query: readQuery() };
   const locale = page.kind === "catalog" ? page.query.locale : page.locale;
   const lang = page.kind === "catalog" ? page.query.lang || locale : page.lang;
   await initI18n(locale);
@@ -118,14 +135,18 @@ async function start(): Promise<void> {
       reuse && prerendered?.template !== undefined
         ? prerendered.template
         : await findTemplate(lang, page.slug);
-  } else if (isStandalone()) {
+  } else if (page.kind === "catalog" && isStandalone()) {
     // Preloaded by index.html; awaited so the first render already has the cards,
     // as the prerendered HTML does. On failure App shows its own error and retry.
     page.catalog = await loadCatalog(lang).catch(() => undefined);
   }
 
   const tree = <Root page={page} chrome={chrome} />;
-  if (reuse && (page.kind === "template" || page.catalog)) {
+  // The editor page is built empty: it has nothing to reuse.
+  if (
+    reuse &&
+    (page.kind === "template" || (page.kind === "catalog" && page.catalog))
+  ) {
     hydrateRoot(container, tree);
   } else {
     container.replaceChildren();

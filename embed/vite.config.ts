@@ -78,6 +78,13 @@ export default defineConfig({
     "process.env.EMBED_DATA_URL": JSON.stringify(DATA_URL),
     "process.env.EMBED_HOST_ORIGINS": JSON.stringify(HOST_ORIGINS),
     "process.env.EMBED_SITE_URL": JSON.stringify(SITE_URL),
+    // Public once built: the secret must be a Document Server's that serves only these templates.
+    "process.env.EMBED_DOCSERVICE_URL": JSON.stringify(
+      process.env.EMBED_DOCSERVICE_URL || "",
+    ),
+    "process.env.EMBED_DOCSERVICE_SECRET": JSON.stringify(
+      process.env.EMBED_DOCSERVICE_SECRET || "",
+    ),
   },
 
   resolve: {
@@ -111,6 +118,10 @@ export default defineConfig({
 
   build: {
     outDir: "dist",
+    // The template page's icons stay files: inlined as data URIs they were 6.5 of the main
+    // CSS's 15 KB gzipped, which Desktop loads too, for a page it never shows.
+    assetsInlineLimit: (file) =>
+      file.includes("/images/templates/form/") ? false : undefined,
     emptyOutDir: true,
     // This is a normal web page now, not a CEF-only bundle, so the floor is set
     // explicitly rather than inherited from Vite's modern default.

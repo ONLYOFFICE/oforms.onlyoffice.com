@@ -174,6 +174,59 @@
   );
   --filter-button-border-color-selected: var(--border-control-focus, #d4d4ff);
   --filter-button-color-selected: var(--text-link, #001bd2);
+
+  /* The template page: standalone only, where no host sets a palette and the theme
+     is never dark, so these are the website's values with no desktop name. */
+  --form-page-background-color: #f9fbfe;
+  --form-text-color: #494b5b;
+  --form-accent-color: #3541f5;
+  --form-breadcrumbs-link-color: #585a6d;
+  --form-breadcrumbs-link-color-active: #0017c0;
+  --form-breadcrumbs-label-color: #21222b;
+  --form-hero-label-border-color: #75c9c4;
+  --form-hero-label-color: #317773;
+  --form-hero-label-background-color: #e6faf9;
+  --form-hero-label-applications-border-color: rgba(68, 105, 149, 0.5);
+  --form-hero-label-applications-color: #446995;
+  --form-hero-label-applications-background-color: #edf5ff;
+  --form-hero-info-border-color: #e1e1f7;
+  --form-hero-info-label-color: #9092a6;
+  --form-hero-tooltip-icon-color: #9092a6;
+  --form-hero-tooltip-icon-color-hover: #666666;
+  --form-hero-tooltip-color: #ffffff;
+  --form-hero-tooltip-background-color: rgba(0, 0, 0, 0.6);
+  --form-hero-share-button-background-color: #e7e8ee;
+  --form-hero-share-button-background-color-hover: #dcdde6;
+  --form-hero-share-button-background-color-copied: rgba(137, 243, 210, 0.5);
+  --form-hero-share-copied-color: #0b6e4f;
+  --form-hero-share-copied-background-color: #c4f9e8;
+  --form-hero-slider-item-border-color: #f3f3f7;
+  --form-hero-slider-item-background-color: #ffffff;
+  --form-hero-slider-item-box-shadow-color: rgba(27, 68, 166, 0.1);
+  --form-hero-slider-button-color: #666980;
+  --form-modal-overlay-color: rgba(0, 0, 0, 0.3);
+  --form-modal-background-color: #ffffff;
+  --form-modal-box-shadow-color: rgba(27, 68, 166, 0.15);
+  --form-modal-heading-color: #21222b;
+  --form-how-to-create-border-color: #e1e1f7;
+  --form-how-to-create-background-color: #ffffff;
+  --form-how-to-create-list-count-color: #21222b;
+  --form-explore-item-border-color: #d4d4ff;
+  --form-explore-item-background-color-hover: rgba(255, 255, 255, 0.9);
+  --form-build-section-background-color: #000122;
+  --form-build-border-color: rgba(156, 153, 231, 0.3);
+  --form-build-background-color: rgba(156, 153, 231, 0.1);
+  --form-build-heading-color: #e7e8ee;
+  --form-build-text-color: #bcbeca;
+  --form-build-link-color: #ffffff;
+  --form-button-dark-color: #000122;
+  --form-button-dark-color-hover: #001bd2;
+  --form-button-light-color: #ffffff;
+  --form-button-light-background-color-hover: #ccdbfb;
+  --form-button-tertiary-border-color: #3541f5;
+  --form-button-tertiary-dark-background-color-hover: rgba(53, 65, 245, 0.07);
+  --form-button-tertiary-light-border-color-hover: #4951f6;
+  --form-button-tertiary-light-background-color-hover: rgba(53, 65, 245, 0.2);
 }
 
 /* Desktop's theme-night. */

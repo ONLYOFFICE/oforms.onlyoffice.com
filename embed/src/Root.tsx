@@ -33,6 +33,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */ import { StrictMode, Suspense, type ComponentType } from "react";
 import { App } from "./App";
+import { EditorPage } from "./components/EditorPage/EditorPage";
 import { TemplatePage } from "./components/TemplatePage/TemplatePage";
 import { isStandalone } from "./env";
 import type { Locale } from "./locale";
@@ -41,6 +42,7 @@ import type { ITemplate } from "./types";
 
 export type TPage =
   | { kind: "catalog"; query: ICatalogQuery; catalog?: ITemplate[] }
+  | { kind: "editor"; filename: string; lang: Locale; locale: Locale }
   | {
       kind: "template";
       slug: string;
@@ -67,7 +69,9 @@ export const pageKey = (page: TPage): string =>
           locale,
           lang,
         ])(page.query)
-      : ["template", page.slug, page.lang, page.locale],
+      : page.kind === "editor"
+        ? ["editor", page.filename, page.lang, page.locale]
+        : ["template", page.slug, page.lang, page.locale],
   );
 
 type TSitePart = ComponentType<{ locale: Locale }>;
@@ -83,6 +87,18 @@ export interface IChrome {
 /** The whole page, the same tree in the browser and in the prerender. */
 export const Root = ({ page, chrome }: { page: TPage; chrome: IChrome }) => {
   const locale = page.kind === "catalog" ? page.query.locale : page.locale;
+  // Full screen and on its own, as on the site: no announce line, header or footer.
+  if (page.kind === "editor") {
+    return (
+      <StrictMode>
+        <EditorPage
+          filename={page.filename}
+          lang={page.lang}
+          locale={page.locale}
+        />
+      </StrictMode>
+    );
+  }
   const content =
     page.kind === "catalog" ? (
       <App initialQuery={page.query} initialCatalog={page.catalog} />

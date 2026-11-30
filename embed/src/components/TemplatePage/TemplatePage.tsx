@@ -31,14 +31,21 @@
  * Public License v3.
  *
  * SPDX-License-Identifier: AGPL-3.0-only
- */ import { useLayoutEffect } from "react";
+ */
+
+import { useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { fileUrl, pageImageUrl } from "../../data";
 import { defaultType, queryHref } from "../../query";
-import { extOf, type ITemplate } from "../../types";
 import { isRtlLocale, type Locale } from "../../locale";
-import { TemplateDetails } from "../TemplateModal/TemplateDetails";
-import modal from "../TemplateModal/TemplateModal.module.scss";
+import type { ITemplate } from "../../types";
+import { Hero } from "./Hero";
+import { RecentlyViewed } from "./RecentlyViewed";
+import {
+  BuildYourOwnForms,
+  ExploreOtherTemplates,
+  HowToCreate,
+  PopularCategories,
+} from "./Sections";
 import styles from "./TemplatePage.module.scss";
 
 interface ITemplatePageProps {
@@ -46,11 +53,22 @@ interface ITemplatePageProps {
   template: ITemplate | null;
   lang: Locale;
   locale: Locale;
+  /** The categories of the template's catalog, as the website lists them. */
+  categories?: readonly string[];
 }
 
+// The website's editor link: `?formlang=` only when the template's language differs.
+const editorHref = (slug: string, lang: Locale, locale: Locale) =>
+  `/editor?lang=${locale}${lang === locale ? "" : `&formlang=${lang}`}&filename=${slug}`;
+
 // The head (title, description, canonical) is written by the prerender, not here.
-const TemplatePage = ({ template, lang, locale }: ITemplatePageProps) => {
-  const { t } = useTranslation("embed");
+const TemplatePage = ({
+  template,
+  lang,
+  locale,
+  categories,
+}: ITemplatePageProps) => {
+  const { t } = useTranslation("form");
 
   // As App does: a layout effect, or `ar` paints one LTR frame first.
   useLayoutEffect(() => {
@@ -58,42 +76,74 @@ const TemplatePage = ({ template, lang, locale }: ITemplatePageProps) => {
     document.documentElement.dir = isRtlLocale(locale) ? "rtl" : "ltr";
   }, [locale]);
 
+  // The catalog in the page's language, showing the template's when it differs.
+  const catalogHref = (patch: { type?: string; category?: string }) =>
+    queryHref({
+      q: "",
+      type: patch.type ?? defaultType(),
+      category: patch.category ?? "",
+      purpose: "",
+      page: 1,
+      locale,
+      lang: lang === locale ? "" : lang,
+    });
+
+  if (template === null) {
+    return (
+      <main className={styles.page}>
+        <div className={styles.container}>
+          <a className={styles.back} href={catalogHref({})}>
+            {t("BrowseAllTemplates", { ns: "MainTemplate" })}
+          </a>
+          <p className={styles.notice}>{t("TemplateNotFound", { ns: "embed" })}</p>
+        </div>
+      </main>
+    );
+  }
+
+  const { meta } = template;
+  const name = meta["card-title"];
+  const editor = editorHref(meta.slug, lang, locale);
+  const suggest = `mailto:marketing@onlyoffice.com?subject=${t("SuggestingChangesLink", { name })}&body=${t("SuggestingChangesLink", { name })}.`;
+
   return (
     <main className={styles.page}>
-      <a
-        className={styles.back}
-        href={queryHref({
-          q: "",
-          type: defaultType(),
-          category: "",
-          purpose: "",
-          page: 1,
-          locale,
-          lang: lang === locale ? "" : lang,
-        })}
-      >
-        {t("BrowseAllTemplates", { ns: "MainTemplate" })}
-      </a>
+      <nav className={styles.container}>
+        <ul className={styles.breadcrumbs}>
+          <li>
+            <a className={styles["breadcrumbs-link"]} href={catalogHref({})}>
+              {t("MainTemplates")}
+            </a>
+          </li>
+          <li>
+            <a
+              className={styles["breadcrumbs-link"]}
+              href={catalogHref({ category: meta.category })}
+            >
+              {t(`CategoryNames.${meta.category}`, { ns: "embed" })}
+            </a>
+          </li>
+          <li aria-current="page">{name}</li>
+        </ul>
+      </nav>
 
-      {template === null ? (
-        <p className={styles.notice}>{t("TemplateNotFound")}</p>
-      ) : (
-        <TemplateDetails
-          template={template}
-          lang={lang}
-          heading="h1"
-          preview={pageImageUrl(template)}
-          className={styles.details}
-        >
-          <a
-            className={modal["modal-btn-primary"]}
-            href={fileUrl(template)}
-            download={`${template.meta["card-title"]}.${extOf(template)}`}
-          >
-            {t("Download")}
-          </a>
-        </TemplateDetails>
-      )}
+      <Hero
+        template={template}
+        lang={lang}
+        locale={locale}
+        editorHref={editor}
+        suggestHref={suggest}
+      />
+      <HowToCreate name={name} editorHref={editor} />
+      <RecentlyViewed template={template} lang={lang} locale={locale} />
+      <ExploreOtherTemplates catalogHref={(type) => catalogHref({ type })} />
+      <PopularCategories
+        categories={categories}
+        catalogHref={(category) => catalogHref({ category })}
+        lang={lang}
+        locale={locale}
+      />
+      <BuildYourOwnForms suggestHref={suggest} locale={locale} />
     </main>
   );
 };

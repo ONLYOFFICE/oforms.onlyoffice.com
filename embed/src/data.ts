@@ -65,7 +65,15 @@ export const fileUrl = (template: ITemplate) =>
 export const pageImageUrl = ({ path, version }: ITemplate) =>
   `${root()}images/${path.slice(0, path.lastIndexOf("."))}.page.1.webp?v=${version}`;
 
-export const previewUrl = ({ path, pages, version }: ITemplate) =>
+// `pages` counts the preview images, which the sync stops at 10.
+export const pageImageUrls = ({ path, pages, version }: ITemplate) =>
+  Array.from(
+    { length: Math.min(pages, 10) },
+    (_, i) =>
+      `${root()}images/${path.slice(0, path.lastIndexOf("."))}.page.${i + 1}.webp?v=${version}`,
+  );
+
+export const previewUrl =({ path, pages, version }: ITemplate) =>
   pages > 0
     ? `${root()}images/${path.slice(0, path.lastIndexOf("."))}.card.webp?v=${version}`
     : "";
