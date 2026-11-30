@@ -24,10 +24,15 @@ jobs:
         working-directory: embed
         run: npm ci
 
-      # Also typechecks — the build script is `tsc --noEmit && vite build`.
-      - name: Build
+      # Typechecks, builds and writes every page. A test host is not the production
+      # one, so its robots.txt disallows everything and its canonicals point at itself.
+      - name: Build and prerender
         working-directory: embed
-        run: npm run build
+        env:
+          EMBED_PUBLIC_URL: https://${{ github.ref_name }}.${{ secrets.CLOUDFLARE_PROJECT_NAME }}.pages.dev
+          EMBED_DOCSERVICE_URL: ${{ vars.EMBED_DOCSERVICE_URL }}
+          EMBED_DOCSERVICE_SECRET: ${{ secrets.EMBED_DOCSERVICE_SECRET }}
+        run: npm run prerender
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3

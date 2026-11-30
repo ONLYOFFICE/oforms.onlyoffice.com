@@ -36,12 +36,12 @@ import "./styles/base.css";
 
 import { lazy } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
-import { Root, pageKey, type IChrome, type TPage } from "./Root";
+import { Root, pageKey, type IChrome, type IViews, type TPage } from "./Root";
 import { configureEnv, isStandalone, readBrowserEnv } from "./env";
 import { loadCatalog } from "./data";
-import { initI18n } from "./i18n";
+import { initI18n, loadPageStrings } from "./i18n";
 import { readQuery } from "./query";
-import { isLocale, type Locale } from "./locale";
+import { FALLBACK, isLocale, type Locale } from "./locale";
 import { isCategory, parsePath } from "./route";
 import type { ITemplate } from "./types";
 
@@ -59,6 +59,7 @@ const chrome: IChrome = {
 interface IPrerendered {
   key: string;
   template?: ITemplate | null;
+  categories?: string[];
 }
 
 function readPrerendered(): IPrerendered | null {
@@ -70,13 +71,38 @@ function readPrerendered(): IPrerendered | null {
   }
 }
 
+// Without a prerendered page (dev, or a different page): the catalog has both.
 async function findTemplate(lang: Locale, slug: string) {
   try {
     const list = await loadCatalog(lang);
-    return list.find((item) => item.meta.slug === slug) ?? null;
+    return {
+      template: list.find((item) => item.meta.slug === slug) ?? null,
+      categories: [...new Set(list.map((item) => item.meta.category))],
+    };
   } catch {
-    return null;
+    return { template: null, categories: undefined };
   }
+}
+
+// The standalone pages are chunks of their own, with their strings; Desktop and the
+// catalog never load them.
+async function loadViews(page: TPage, locales: Locale[]): Promise<IViews> {
+  if (page.kind === "catalog") return {};
+  const [views] = await Promise.all([
+    page.kind === "template"
+      ? import("./components/TemplatePage/TemplatePage").then((m) => ({
+          Template: m.TemplatePage,
+        }))
+      : page.kind === "editor"
+        ? import("./components/EditorPage/EditorPage").then((m) => ({
+            Editor: m.EditorPage,
+          }))
+        : import("./components/FormSubmitPage/FormSubmitPage").then((m) => ({
+            FormSubmit: m.FormSubmitPage,
+          })),
+    loadPageStrings(locales),
+  ]);
+  return views;
 }
 
 // The prefix is the template's language; `?lang=` the page's when it differs.
@@ -114,11 +140,18 @@ async function start(): Promise<void> {
   const page: TPage =
     path?.slug === "editor"
       ? editorPage()
-      : path?.slug && !isCategory(path.slug)
-        ? templatePage(path.slug, path.locale ?? "en")
-        : { kind: "catalog", query: readQuery() };
+      : path?.slug === "form-submit"
+        ? { kind: "form-submit", locale: path.locale ?? "en" }
+        : path?.slug && !isCategory(path.slug)
+          ? templatePage(path.slug, path.locale ?? "en")
+          : { kind: "catalog", query: readQuery() };
   const locale = page.kind === "catalog" ? page.query.locale : page.locale;
-  const lang = page.kind === "catalog" ? page.query.lang || locale : page.lang;
+  const lang =
+    page.kind === "catalog"
+      ? page.query.lang || locale
+      : page.kind === "form-submit"
+        ? locale
+        : page.lang;
   await initI18n(locale);
 
   const container = document.getElementById("root");
@@ -130,22 +163,30 @@ async function start(): Promise<void> {
   const prerendered = readPrerendered();
   const reuse = isStandalone() && prerendered?.key === pageKey(page);
 
+  const views = loadViews(page, [...new Set([locale, lang, FALLBACK])]);
+
   if (page.kind === "template") {
-    page.template =
-      reuse && prerendered?.template !== undefined
-        ? prerendered.template
-        : await findTemplate(lang, page.slug);
+    // The served file is this slug's page (or 404.html, whose state is a null
+    // template), whatever `?lang=` says: its data stands even when its HTML cannot.
+    const stored = prerendered?.template;
+    if (stored === null || (stored && stored.meta.slug === page.slug)) {
+      page.template = stored;
+      page.categories = prerendered?.categories;
+    } else {
+      Object.assign(page, await findTemplate(lang, page.slug));
+    }
   } else if (page.kind === "catalog" && isStandalone()) {
     // Preloaded by index.html; awaited so the first render already has the cards,
     // as the prerendered HTML does. On failure App shows its own error and retry.
     page.catalog = await loadCatalog(lang).catch(() => undefined);
   }
 
-  const tree = <Root page={page} chrome={chrome} />;
+  const tree = <Root page={page} chrome={chrome} views={await views} />;
   // The editor page is built empty: it has nothing to reuse.
   if (
     reuse &&
-    (page.kind === "template" || (page.kind === "catalog" && page.catalog))
+    page.kind !== "editor" &&
+    (page.kind !== "catalog" || page.catalog)
   ) {
     hydrateRoot(container, tree);
   } else {

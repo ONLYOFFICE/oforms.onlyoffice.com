@@ -118,13 +118,33 @@ tag in the deployed `index.html`; a local build stamps its own time.
 
 ## Deploy
 
-S3 is production, Cloudflare Pages is for testing. Both run by hand.
+S3 behind CloudFront is production, Cloudflare Pages is for testing.
 
-- **Production** — `.github/workflows/deploy-embed.yml`: build, sync `dist` to S3,
-  invalidate CloudFront. Hashed assets are immutable, `index.html` revalidates.
-- **Templates** — `.github/workflows/sync-docspace.yml`: the DocSpace room to
-  `files/`, `images/` and `data/` in the bucket, then the new stamp into the
-  deployed `index.html`. Daily from `master`, or by hand (a dry run by default).
+`npm run prerender` builds the app (`vite build`), its server bundle
+(`vite build --ssr`) and then writes every standalone page into `dist/` with
+`scripts/prerender.mjs`: the catalog home and category pages, one page per
+template, form-submit, the editor shell, `404.html`, `sitemap.xml` and `robots.txt`,
+each with the website's title, description, canonical and hreflang. ~3,500 pages in
+~40 s. Env: `EMBED_DATA_URL` (catalogs), `EMBED_PUBLIC_URL` (the site's origin for
+canonicals and the sitemap; only `templates.onlyoffice.com` gets an indexable
+`robots.txt`), `EMBED_DATA_DIR` (read catalogs from disk, for tests).
+
+- **Production**: `.github/workflows/deploy-embed.yml`, by hand. Prerender, then
+  `scripts/publish.sh`: assets immutable and never deleted on upload (pages cached
+  at the edge or open in a tab still need their bundle; older than 30 days are
+  pruned), pages `max-age=0, must-revalidate, s-maxage=31536000`, pages of removed
+  templates deleted, CloudFront invalidated (`/*`).
+- **Templates**: `.github/workflows/sync-docspace.yml`: the DocSpace room to
+  `files/`, `images/` and `data/` in the bucket, then the same prerender and publish,
+  since every page carries catalog data. Daily from `master`, or by hand (a dry run
+  by default).
+- **CloudFront, once**: attach `cloudfront/viewer-request.js` as a viewer-request
+  function on the default behavior (it maps `/x` to `/x/index.html`, removes trailing
+  slashes, and redirects the website's old paths), route `/api/*` and `/dashboard/*`
+  to the API origin (the Next server until the API moves), and set a custom error
+  response for 403 and 404 that serves `/404.html` with status 404.
+- Workflow settings: `EMBED_DOCSERVICE_URL` (variable) and `EMBED_DOCSERVICE_SECRET`
+  (secret, though it ends up in the bundle; see "Opened directly").
 
 ### Cloudflare Pages
 
@@ -134,7 +154,7 @@ does **not** need to be connected to a git repo.
 Ad hoc, from a local build:
 
 ```bash
-npm run build
+EMBED_PUBLIC_URL=https://<branch>.<project>.pages.dev npm run prerender
 npx wrangler pages deploy dist --project-name=<project>
 ```
 
@@ -142,8 +162,9 @@ In CI: `.github/workflows/deploy-embed-cloudflare.yml`, by hand. Needs the secre
 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_PROJECT_NAME`.
 Non-production branches land as preview deployments with their own URLs.
 
-`static/_headers` is copied into the output — hashed assets
-cached forever, `index.html` uncached so a deploy takes effect immediately.
+`static/_headers` is copied into the output: hashed assets cached forever, pages
+revalidated so a deploy takes effect immediately. Pages serves `<path>/index.html`
+at `<path>/` (with a trailing slash), unlike CloudFront; fine for testing.
 
 Note the build reads `../public/locales` and `../public/images`, so it needs the
 whole repo checked out, not a detached copy of `embed`.

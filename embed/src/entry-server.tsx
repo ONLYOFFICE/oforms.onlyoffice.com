@@ -38,11 +38,16 @@
 import { renderToString } from "react-dom/server";
 import { Root, pageKey, type TPage } from "./Root";
 import { configureEnv } from "./env";
-import { initI18n } from "./i18n";
+import { EditorPage } from "./components/EditorPage/EditorPage";
+import { FormSubmitPage } from "./components/FormSubmitPage/FormSubmitPage";
+import { TemplatePage } from "./components/TemplatePage/TemplatePage";
+import { initI18n, loadPageStrings } from "./i18n";
+import { SUPPORTED } from "./locale";
 import { SiteAnnounce } from "./site/Announce";
 import { SiteFooter, SiteHeader } from "./site/Site";
 
 export { configureEnv, pageKey };
+export { catalogPath, isCategory, templatePath } from "./route";
 export { toTemplates } from "./data";
 export { defaultType } from "./query";
 
@@ -51,6 +56,13 @@ const chrome = {
   Header: SiteHeader,
   Footer: SiteFooter,
 };
+const views = {
+  Template: TemplatePage,
+  Editor: EditorPage,
+  FormSubmit: FormSubmitPage,
+};
+
+let pageStrings: Promise<void> | null = null;
 
 /**
  * One page's markup. Pages share the i18n instance, so render them one at a time.
@@ -60,5 +72,6 @@ const chrome = {
  */
 export async function renderPage(page: TPage): Promise<string> {
   await initI18n(page.kind === "catalog" ? page.query.locale : page.locale);
-  return renderToString(<Root page={page} chrome={chrome} />);
+  await (pageStrings ??= loadPageStrings(SUPPORTED));
+  return renderToString(<Root page={page} chrome={chrome} views={views} />);
 }

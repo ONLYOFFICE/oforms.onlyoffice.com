@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:ssr": "vite build --ssr src/entry-server.tsx --outDir dist-ssr",
+    "prerender": "npm run build && npm run build:ssr && node scripts/prerender.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

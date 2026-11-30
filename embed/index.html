@@ -61,8 +61,9 @@
 
     <!-- The catalog is the largest download and the grid waits for it, so it starts here
          rather than after the bundle runs. Picks the language as query.ts and route.ts do; data.ts's
-         fetch of the same url takes this response. -->
-    <script>
+         fetch of the same url takes this response. The prerender drops it from pages that
+         never read the catalog (template, editor, form-submit). -->
+    <script id="catalog-preload">
       (function () {
         var supported = ["ar", "de", "en", "es", "fr", "it", "ja", "pt", "zh"];
         var known = function (value) {

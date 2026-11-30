@@ -85,26 +85,33 @@ jobs:
           printf '%s' "$DOCBUILDER_LICENSE_XML" > "$DOCBUILDER_LICENSE"
           node embed/scripts/sync-docspace.mjs ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.all && '--all' || '' }}
 
-      # The catalogs are immutable under the stamp in index.html, so they reach users only
-      # with a new stamp. Only index.html carries it, so nothing is rebuilt. A sync with
-      # failed previews still uploaded catalogs, hence !cancelled().
-      - name: Stamp the deployed index.html with the catalogs' upload time
+      # Every page carries catalog data (cards, template pages, the sitemap), so new
+      # catalogs mean new pages: rebuild and publish them all (~40 s of prerender). The
+      # build reads the catalogs' upload time for their ?v= stamp. A sync with failed
+      # previews still uploaded catalogs, hence !cancelled().
+      - name: Read the catalogs' upload time
         if: ${{ !cancelled() && !inputs.dry_run }}
         env:
           FILES_BUCKET_URL: ${{ vars.FILES_BUCKET_URL }}
-          INDEX: ${{ vars.AWS_BUCKET_URL }}/index.html
         run: |
           path=${FILES_BUCKET_URL#s3://}
           prefix=${path#*/}
           time=$(aws s3api list-objects-v2 --bucket "${path%%/*}" --prefix "${prefix%files}data/" \
             --query 'max(Contents[].LastModified)' --output text)
           test "$time" != None
-          stamp=$(date -u -d "$time" +%Y%m%d%H%M%S)
-          aws s3 cp "$INDEX" index.html
-          grep -q '<meta name="embed-data-version"' index.html
-          grep -q "<meta name=\"embed-data-version\" content=\"$stamp\">" index.html && exit 0
-          sed -i -E "s/(<meta name=\"embed-data-version\" content=\")[0-9a-z]+/\1$stamp/" index.html
-          aws s3 cp index.html "$INDEX" --content-type "text/html; charset=utf-8" \
-            --cache-control "public, max-age=0, must-revalidate"
-          aws cloudfront create-invalidation --distribution-id "${{ vars.CF_DISTRIBUTION_ID }}" \
-            --paths "/" "/index.html"
+          echo "EMBED_DATA_TIME=$time" >> "$GITHUB_ENV"
+
+      - name: Rebuild every page
+        if: ${{ !cancelled() && !inputs.dry_run }}
+        working-directory: embed
+        env:
+          EMBED_DOCSERVICE_URL: ${{ vars.EMBED_DOCSERVICE_URL }}
+          EMBED_DOCSERVICE_SECRET: ${{ secrets.EMBED_DOCSERVICE_SECRET }}
+        run: npm ci && npm run prerender
+
+      - name: Publish
+        if: ${{ !cancelled() && !inputs.dry_run }}
+        env:
+          AWS_BUCKET_URL: ${{ vars.AWS_BUCKET_URL }}
+          CF_DISTRIBUTION_ID: ${{ vars.CF_DISTRIBUTION_ID }}
+        run: embed/scripts/publish.sh

@@ -45,13 +45,12 @@ export const NAMESPACES = [
   "TemplateModal",
   "NoResultsFound",
   "embed",
-  "form",
 ] as const;
 
 // All 9 locales are bundled rather than fetched: it is only ~27 KB in total,
 // and it means switching language needs no network at all.
 const modules = import.meta.glob(
-  "../../public/locales/*/{MainTemplate,SearchInput,TemplateModal,NoResultsFound,embed,form}.json",
+  "../../public/locales/*/{MainTemplate,SearchInput,TemplateModal,NoResultsFound,embed}.json",
   { eager: true, import: "default" },
 ) as Record<string, Record<string, string>>;
 
@@ -62,6 +61,24 @@ for (const [path, data] of Object.entries(modules)) {
   if (!match) continue;
   const [, locale, namespace] = match;
   (resources[locale] ??= {} as ResourceLanguage)[namespace] = data;
+}
+
+// The standalone pages' own strings (template page, form submit): a chunk per file,
+// loaded with the page, so the catalog and Desktop never download them (+6.4 KB gzipped).
+const pageModules = import.meta.glob(
+  "../../public/locales/*/{form,form-submit}.json",
+  { import: "default" },
+) as Record<string, () => Promise<Record<string, string>>>;
+
+export async function loadPageStrings(locales: readonly Locale[]) {
+  await Promise.all(
+    Object.entries(pageModules).map(async ([path, load]) => {
+      const [, locale, namespace] =
+        path.match(/locales\/([^/]+)\/([^/]+)\.json$/) ?? [];
+      if (!locales.includes(locale as Locale)) return;
+      i18n.addResourceBundle(locale, namespace, await load(), true, true);
+    }),
+  );
 }
 
 let started = false;
