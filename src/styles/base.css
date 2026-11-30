@@ -121,6 +121,10 @@ a {
   height: 56px;
 }
 
+:root[data-announce-closed] .site-announce-slot {
+  display: none;
+}
+
 .site-header-slot {
   height: 72px;
 }

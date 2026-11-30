@@ -50,6 +50,12 @@
           document.documentElement.dataset.desktop = "";
         } else if (window.self === window.top) {
           document.documentElement.dataset.standalone = "";
+          // The kit stores a closed announce line here; its placeholder then holds no space.
+          try {
+            if (localStorage.getItem("oo-advent-announce-closed")) {
+              document.documentElement.dataset.announceClosed = "";
+            }
+          } catch (e) {}
         }
         var theme =
           window.RendererProcessVariable && window.RendererProcessVariable.theme;

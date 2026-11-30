@@ -4,7 +4,7 @@ import type { Locale } from "../locale";
 
 // Its own chunk: 75 KB gzipped, mostly an HTML parser, so the header does not wait for it.
 const SiteAnnounce = ({ locale }: { locale: Locale }) => (
-  <OOAdventAnnounce locale={locale} />
+  <OOAdventAnnounce locale={locale} closable />
 );
 
 export { SiteAnnounce };
