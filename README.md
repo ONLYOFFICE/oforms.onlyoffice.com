@@ -158,8 +158,7 @@ answer), read from `server/.env` when present.
 
 Deployed by Jenkins (`.jenkins/`) as the Next site was: `npm ci && npm run
 build:server` builds it and `npm run server` runs it on port 30000 in
-`node:24-alpine`. `server/Dockerfile` packs the same file into an image for any
-other host (build context: the repo root, after `npm run build:server`).
+`node:24-alpine`.
 
 ## Deploy
 
