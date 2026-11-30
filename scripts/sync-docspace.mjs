@@ -241,6 +241,7 @@ function check(records) {
     if (missing.length) problems.push(`${path}: no ${missing.join(", ")}`);
     if (meta.category && !CATEGORIES.has(meta.category)) problems.push(`${path}: unknown category ${meta.category}`);
     if (meta.added && !/^\d{4}-\d{2}-\d{2}/.test(meta.added)) problems.push(`${path}: added ${meta.added} is not YYYY-MM-DD`);
+    if (meta.slug && !/^[a-z0-9-]+$/.test(meta.slug)) problems.push(`${path}: slug ${meta.slug} is not lowercase a-z, 0-9 and -`);
     const slug = `${localeOf(path)}/${meta.slug}`;
     if (meta.slug && slugs.has(slug)) problems.push(`${path}: slug ${meta.slug} is taken`);
     slugs.add(slug);
