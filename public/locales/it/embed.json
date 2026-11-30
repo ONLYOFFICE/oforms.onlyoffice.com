@@ -11,6 +11,10 @@
   "Loading": "Caricamento dei modelli…",
   "LoadFailed": "Non è stato possibile caricare i modelli.",
   "Retry": "Riprova",
+  "Download": "Scarica",
+  "TemplateNotFound": "Questo modello non è stato trovato.",
+  "AllTypes": "Tutti",
+  "SeeAll": "Mostra tutti",
   "CategoryNames": {
     "contracts-legal": "Contratti e Legale",
     "events-holidays": "Eventi e Festività",

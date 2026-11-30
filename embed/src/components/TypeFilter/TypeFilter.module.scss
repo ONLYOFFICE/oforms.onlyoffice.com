@@ -54,6 +54,8 @@
   font-size: 14px;
   color: var(--type-tab-color);
   cursor: pointer;
+  // All's; each format sets its own below.
+  --tab-accent: var(--type-tab-color-active);
 
   &:hover {
     color: var(--type-tab-color-active);

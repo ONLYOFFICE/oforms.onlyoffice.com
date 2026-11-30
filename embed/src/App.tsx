@@ -48,9 +48,10 @@ import { EmptyState } from "./components/EmptyState/EmptyState";
 import { FilterButton } from "./components/FilterButton/FilterButton";
 import { Pagination } from "./components/Pagination/Pagination";
 import { SearchBox } from "./components/SearchBox/SearchBox";
+import { Shelves } from "./components/Shelves/Shelves";
 import { TemplateModal } from "./components/TemplateModal/TemplateModal";
 import { TypeFilter } from "./components/TypeFilter/TypeFilter";
-import { loadCatalog } from "./data";
+import { loadCatalog, pageUrl } from "./data";
 import { getFilteredForms } from "./lib/filters";
 import { initI18n } from "./i18n";
 import {
@@ -227,7 +228,16 @@ const App = () => {
       : filtered;
   }, [templates, query.type, category, query.purpose, query.q]);
 
-  const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const hrefOf = STANDALONE
+    ? (template: ITemplate) => pageUrl(template, lang, query.locale)
+    : undefined;
+
+  // The start page shows every format's first row and has no pages.
+  const isStart = query.type === "";
+
+  const pages = isStart
+    ? 1
+    : Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const page = Math.min(query.page, pages);
   const shown = visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
@@ -287,6 +297,7 @@ const App = () => {
           <TypeFilter
             selected={query.type}
             onSelect={(ext) => filter({ type: ext })}
+            withAll={STANDALONE}
           />
         </div>
       </header>
@@ -317,15 +328,24 @@ const App = () => {
         )}
 
         {status === "ready" &&
-          (shown.length > 0 ? (
+          (shown.length === 0 ? (
+            <EmptyState hasFilters={hasFilters} onClearFilters={clearFilters} />
+          ) : isStart ? (
+            <Shelves
+              templates={visible}
+              lang={lang}
+              onSelect={setSelected}
+              onSeeAll={(type) => filter({ type })}
+              hrefOf={hrefOf}
+            />
+          ) : (
             <CardGrid
               templates={shown}
               type={query.type}
               lang={lang}
               onSelect={setSelected}
+              hrefOf={hrefOf}
             />
-          ) : (
-            <EmptyState hasFilters={hasFilters} onClearFilters={clearFilters} />
           ))}
       </div>
 

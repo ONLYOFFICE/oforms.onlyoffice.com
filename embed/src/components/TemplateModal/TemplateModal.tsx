@@ -36,9 +36,9 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { CrossIcon } from "../icons";
-import { previewUrl } from "../../data";
-import { isRtlLocale, type Locale } from "../../locale";
-import { extOf, type ITemplate } from "../../types";
+import type { Locale } from "../../locale";
+import type { ITemplate } from "../../types";
+import { TemplateDetails } from "./TemplateDetails";
 import styles from "./TemplateModal.module.scss";
 
 interface ITemplateModalProps {
@@ -46,32 +46,6 @@ interface ITemplateModalProps {
   lang: Locale;
   onClose: () => void;
   onUse: (template: ITemplate) => void;
-}
-
-function formatSize(bytes: number): string | null {
-  if (!Number.isFinite(bytes)) return null;
-  const size = bytes / 1024;
-  return size >= 1024
-    ? `${(size / 1024).toFixed(1)} MB`
-    : `${Math.round(size)} KB`;
-}
-
-// One formatter per locale, not per render: constructing an Intl object is the
-// expensive half of using one — a per-comparison collator cost 95 ms over the
-// 747-item en catalog against 1.75 ms hoisted.
-const dateFormats = new Map<string, Intl.DateTimeFormat>();
-
-function formatDate(value: string | undefined, locale: string): string | null {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-
-  let format = dateFormats.get(locale);
-  if (!format) {
-    format = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
-    dateFormats.set(locale, format);
-  }
-  return format.format(date);
 }
 
 function focusOnOpen(node: HTMLButtonElement) {
@@ -88,7 +62,7 @@ const TemplateModal = ({
   onClose,
   onUse,
 }: ITemplateModalProps) => {
-  const { t, i18n } = useTranslation("TemplateModal");
+  const { t } = useTranslation("TemplateModal");
 
   useEffect(() => {
     if (!template) return;
@@ -100,12 +74,6 @@ const TemplateModal = ({
   }, [template, onClose]);
 
   if (!template) return null;
-
-  const { meta } = template;
-  const size = formatSize(template.size);
-  const updated = formatDate(template.updated, i18n.language);
-  const preview = previewUrl(template);
-  const dir = isRtlLocale(lang) ? "rtl" : "ltr";
 
   return (
     <div className={styles.overlay}>
@@ -121,68 +89,23 @@ const TemplateModal = ({
           <CrossIcon />
         </button>
 
-        <div className={styles["modal-body"]}>
-          {preview && (
-            <div className={styles["modal-preview"]}>
-              <img src={preview} alt="" loading="lazy" />
-            </div>
-          )}
-
-          <div className={styles["modal-content"]}>
-            <h2 className={styles["modal-heading"]}>
-              <span lang={lang} dir={dir}>
-                {meta["card-title"]}
-              </span>
-            </h2>
-
-            <p className={styles["modal-text"]} lang={lang} dir={dir}>
-              {meta.description}
-            </p>
-
-            <dl className={styles["modal-meta"]}>
-              <div className={styles["modal-meta-row"]}>
-                <dt>{t("FileType")}</dt>
-                <dd>{extOf(template).toUpperCase()}</dd>
-              </div>
-              {!!meta.pages && (
-                <div className={styles["modal-meta-row"]}>
-                  <dt>{t("Pages")}</dt>
-                  <dd>{meta.pages}</dd>
-                </div>
-              )}
-              {size && (
-                <div className={styles["modal-meta-row"]}>
-                  <dt>{t("FileSize")}</dt>
-                  <dd>{size}</dd>
-                </div>
-              )}
-              {updated && (
-                <div className={styles["modal-meta-row"]}>
-                  <dt>{t("LastUpdated")}</dt>
-                  <dd>{updated}</dd>
-                </div>
-              )}
-            </dl>
-
-            <div className={styles["modal-actions"]}>
-              <button
-                type="button"
-                className={styles["modal-btn-secondary"]}
-                onClick={onClose}
-              >
-                {t("Cancel")}
-              </button>
-              <button
-                ref={focusOnOpen}
-                type="button"
-                className={styles["modal-btn-primary"]}
-                onClick={() => onUse(template)}
-              >
-                {t("UseThisTemplate")}
-              </button>
-            </div>
-          </div>
-        </div>
+        <TemplateDetails template={template} lang={lang} heading="h2">
+          <button
+            type="button"
+            className={styles["modal-btn-secondary"]}
+            onClick={onClose}
+          >
+            {t("Cancel")}
+          </button>
+          <button
+            ref={focusOnOpen}
+            type="button"
+            className={styles["modal-btn-primary"]}
+            onClick={() => onUse(template)}
+          >
+            {t("UseThisTemplate")}
+          </button>
+        </TemplateDetails>
       </div>
     </div>
   );

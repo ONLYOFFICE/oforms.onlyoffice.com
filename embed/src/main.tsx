@@ -31,14 +31,13 @@
  * Public License v3.
  *
  * SPDX-License-Identifier: AGPL-3.0-only
- */
-
-import "./styles/tokens.css";
+ */ import "./styles/tokens.css";
 import "./styles/base.css";
 
 import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { TemplatePage } from "./components/TemplatePage/TemplatePage";
 import { initI18n } from "./i18n";
 import { readQuery } from "./query";
 
@@ -53,7 +52,11 @@ const SiteAnnounce = lazy(() =>
 );
 
 async function start(): Promise<void> {
-  const { locale } = readQuery();
+  const { locale, lang } = readQuery();
+  // Standalone only: in a frame a card opens the modal and never links here.
+  const slug = standalone
+    ? new URLSearchParams(location.search).get("template")
+    : null;
   await initI18n(locale);
 
   const container = document.getElementById("root");
@@ -72,7 +75,11 @@ async function start(): Promise<void> {
           <Suspense fallback={<div className="site-header-slot" />}>
             <SiteHeader locale={locale} />
           </Suspense>
-          <App />
+          {slug ? (
+            <TemplatePage slug={slug} lang={lang || locale} locale={locale} />
+          ) : (
+            <App />
+          )}
           <Suspense fallback={null}>
             <SiteFooter locale={locale} />
           </Suspense>

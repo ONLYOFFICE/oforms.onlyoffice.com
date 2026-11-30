@@ -11,6 +11,10 @@
   "Loading": "Loading templates…",
   "LoadFailed": "Templates could not be loaded.",
   "Retry": "Retry",
+  "Download": "Download",
+  "TemplateNotFound": "This template could not be found.",
+  "AllTypes": "All",
+  "SeeAll": "See all",
   "CategoryNames": {
     "contracts-legal": "Contracts & Legal",
     "events-holidays": "Events & Holidays",

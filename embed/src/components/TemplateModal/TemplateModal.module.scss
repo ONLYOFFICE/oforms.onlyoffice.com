@@ -166,9 +166,13 @@
 .modal-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   gap: 12px;
   width: 100%;
+}
+
+// The dialog's actions sit in its corner; on the template's page they follow the details.
+.modal .modal-actions {
+  justify-content: flex-end;
   margin-block-start: auto;
 }
 

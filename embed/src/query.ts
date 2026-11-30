@@ -50,6 +50,7 @@ const allowedOr = (
 
 export interface ICatalogQuery {
   q: string;
+  /** `""` only standalone: the start page. */
   type: string;
   category: string;
   purpose: string;
@@ -62,6 +63,10 @@ export interface ICatalogQuery {
 
 const params = () => new URLSearchParams(window.location.search);
 
+// Standalone, no type is the start page: one row per format.
+const DEFAULT_TYPE =
+  "standalone" in document.documentElement.dataset ? "" : TYPE_ORDER[0];
+
 export function readQuery(): ICatalogQuery {
   const p = params();
   const page = Number.parseInt(p.get("page") ?? "1", 10);
@@ -69,7 +74,7 @@ export function readQuery(): ICatalogQuery {
 
   return {
     q: (p.get("q") ?? "").trim(),
-    type: allowedOr(p.get("type"), TYPE_ORDER, TYPE_ORDER[0]),
+    type: allowedOr(p.get("type"), TYPE_ORDER, DEFAULT_TYPE),
     category: p.get("category") ?? "",
     purpose: allowedOr(p.get("purpose"), PURPOSE_ORDER, ""),
     page: Number.isFinite(page) && page > 0 ? page : 1,

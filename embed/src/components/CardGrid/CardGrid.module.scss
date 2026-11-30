@@ -69,3 +69,24 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
+
+// Six cards wrapped into 2–4 columns would leave a ragged second row; the start
+// page's rows scroll sideways instead, at the width the grid's columns start from.
+@media (max-width: 1311px) {
+  :global(:root[data-standalone]) .grid-shelf {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 160px;
+    overflow-x: auto;
+    // Room for the focus ring and the scrollbar, which overflow would clip.
+    padding: 4px;
+    margin: -4px;
+    padding-block-end: 12px;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1311px) {
+  :global(:root[data-standalone]) .grid-shelf {
+    grid-auto-columns: 240px;
+  }
+}

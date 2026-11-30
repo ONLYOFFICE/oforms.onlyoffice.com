@@ -44,26 +44,25 @@ interface ICardProps {
   template: ITemplate;
   lang: Locale;
   onSelect: (template: ITemplate) => void;
+  // Standalone: the template's own page, in a new tab.
+  href?: string;
 }
 
 const RETRIES = 1;
 
 /**
- * A button rather than a link: the embed opens a modal instead of navigating,
- * and there is no template page to point at from inside the iframe.
+ * A button in a frame, where the card opens a modal; a link standalone, where it
+ * opens the template's page in a new tab and the catalog keeps its place.
  */
-const Card = ({ template, lang, onSelect }: ICardProps) => {
+const Card = ({ template, lang, onSelect, href }: ICardProps) => {
   const format = extOf(template);
   const preview = previewUrl(template);
   const name = template.meta["card-title"];
   const [attempt, setAttempt] = useState(0);
 
-  return (
-    <button
-      type="button"
-      className={clsx(styles.card, styles[`card-${format}`])}
-      onClick={() => onSelect(template)}
-    >
+  const className = clsx(styles.card, styles[`card-${format}`]);
+  const body = (
+    <>
       <span className={styles["card-preview-wrapper"]}>
         {preview && attempt <= RETRIES ? (
           <img
@@ -89,6 +88,20 @@ const Card = ({ template, lang, onSelect }: ICardProps) => {
       >
         {name}
       </span>
+    </>
+  );
+
+  return href ? (
+    <a className={className} href={href} target="_blank" rel="noopener">
+      {body}
+    </a>
+  ) : (
+    <button
+      type="button"
+      className={className}
+      onClick={() => onSelect(template)}
+    >
+      {body}
     </button>
   );
 };

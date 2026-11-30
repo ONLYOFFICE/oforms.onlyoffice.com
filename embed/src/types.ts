@@ -87,6 +87,9 @@ export interface ITemplate {
     category: string;
     "card-title": string;
     description: string;
+    "card-text"?: string;
+    "seo-title"?: string;
+    "seo-description"?: string;
     added: string;
     // Sheets of a spreadsheet, pages of the rest; `pages` counts preview images, which stop at 10.
     pages?: number;

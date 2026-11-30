@@ -44,16 +44,33 @@ interface ICardGridProps {
   type: string;
   lang: Locale;
   onSelect: (template: ITemplate) => void;
+  hrefOf?: (template: ITemplate) => string;
+  /** One row, scrolling sideways where it would wrap. */
+  shelf?: boolean;
 }
 
-const CardGrid = ({ templates, type, lang, onSelect }: ICardGridProps) => (
-  <div className={clsx(styles.grid, styles[`grid-${type}`])}>
+const CardGrid = ({
+  templates,
+  type,
+  lang,
+  onSelect,
+  hrefOf,
+  shelf,
+}: ICardGridProps) => (
+  <div
+    className={clsx(
+      styles.grid,
+      styles[`grid-${type}`],
+      shelf && styles["grid-shelf"],
+    )}
+  >
     {templates.map((template) => (
       <Card
         key={template.id}
         template={template}
         lang={lang}
         onSelect={onSelect}
+        href={hrefOf?.(template)}
       />
     ))}
   </div>
