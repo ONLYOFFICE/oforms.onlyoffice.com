@@ -79,6 +79,38 @@ const dataVersion =
 m.configureEnv({ mode: "standalone", dataVersion, base: `${SITE}/` });
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+
+// Vite's manifest names each lazy chunk's CSS. Kept aside like the shell, and out of
+// dist/ so it is not uploaded.
+const MANIFEST = path.join(ROOT, "dist-ssr", "client-manifest.json");
+const builtManifest = path.join(DIST, ".vite", "manifest.json");
+if (fs.existsSync(builtManifest)) {
+  fs.copyFileSync(builtManifest, MANIFEST);
+  fs.rmSync(path.join(DIST, ".vite"), { recursive: true });
+}
+const manifest = readJson(MANIFEST);
+const cssOf = (...entries) =>
+  entries
+    .flatMap((entry) => manifest[entry]?.css ?? [])
+    .map((file) => `/${file}`);
+const links = (files) =>
+  files.map((href) => `<link rel="stylesheet" href="${href}" />`).join("");
+
+// The prerendered HTML holds the site header, footer and announce line, whose CSS is
+// in lazy chunks: without it they paint unstyled until the chunks arrive. Written
+// while <head> is parsed, so it blocks the first paint like any stylesheet, and only
+// opened directly: in a frame or Desktop that branch never runs and nothing loads.
+const SITE_STYLES = `<script>if ("standalone" in document.documentElement.dataset) document.write(${JSON.stringify(
+  links(cssOf("src/site/Site.tsx", "src/site/Announce.tsx")),
+)});</script>`;
+// Pages only ever shown opened directly load their own chunk's CSS plainly.
+const PAGE_STYLES = {
+  template: links(cssOf("src/components/TemplatePage/TemplatePage.tsx")),
+  "form-submit": links(
+    cssOf("src/components/FormSubmitPage/FormSubmitPage.tsx"),
+  ),
+  editor: links(cssOf("src/components/EditorPage/EditorPage.tsx")),
+};
 const strings = (locale, ns) => {
   try {
     return readJson(path.join(LOCALES_DIR, locale, `${ns}.json`));
@@ -163,8 +195,12 @@ function head({ title, description, pathname, noindex, alternates }) {
 
 const PRELOAD = /\s*<script id="catalog-preload">[\s\S]*?<\/script>/;
 
-function html({ locale, headTags, markup = "", state, preload }) {
+function html({ locale, headTags, markup = "", state, preload, kind }) {
   let out = shell
+    .replace(
+      "<!-- prerender: chunk styles -->",
+      SITE_STYLES + (PAGE_STYLES[kind] ?? ""),
+    )
     .replace(
       /<html lang="[^"]*">/,
       `<html lang="${locale}" dir="${RTL.has(locale) ? "rtl" : "ltr"}">`,
@@ -310,6 +346,7 @@ for (const locale of LOCALES) {
       pathname,
       html({
         locale,
+        kind: "template",
         headTags: head({
           title: `${meta["seo-title"] || meta["card-title"]} | ONLYOFFICE`,
           description: meta["seo-description"] || meta["card-text"],
@@ -338,6 +375,7 @@ for (const locale of LOCALES) {
       pathname,
       html({
         locale,
+        kind: "form-submit",
         headTags: head({
           title: fs_.PageTitle,
           description: fs_.PageDescription,
@@ -356,6 +394,7 @@ write(
   "/editor",
   html({
     locale: "en",
+    kind: "editor",
     headTags: head({ title: "ONLYOFFICE", pathname: "/editor", noindex: true }),
   }),
 );
@@ -373,6 +412,7 @@ write(
     path.join(DIST, "404.html"),
     html({
       locale: "en",
+      kind: "template",
       headTags: head({
         title: strings("en", "error").PageTitle,
         description: strings("en", "error").PageDescription,

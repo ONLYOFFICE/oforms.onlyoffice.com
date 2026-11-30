@@ -113,6 +113,8 @@ export default defineConfig({
 
   build: {
     outDir: "dist",
+    // The prerender reads it to link each page's chunk CSS in the HTML.
+    manifest: true,
     // The template page's icons stay files: inlined as data URIs they were 6.5 of the main
     // CSS's 15 KB gzipped, which Desktop loads too, for a page it never shows.
     assetsInlineLimit: (file) =>
