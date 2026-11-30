@@ -18,16 +18,14 @@ jobs:
         with:
           node-version: lts/*
           cache: npm
-          cache-dependency-path: embed/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install
-        working-directory: embed
         run: npm ci
 
       # Typechecks, builds and writes every page. A test host is not the production
       # one, so its robots.txt disallows everything and its canonicals point at itself.
       - name: Build and prerender
-        working-directory: embed
         env:
           EMBED_PUBLIC_URL: https://${{ github.ref_name }}.${{ secrets.CLOUDFLARE_PROJECT_NAME }}.pages.dev
           EMBED_DOCSERVICE_URL: ${{ vars.EMBED_DOCSERVICE_URL }}
@@ -40,6 +38,6 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: >-
-            pages deploy embed/dist
+            pages deploy dist
             --project-name=${{ secrets.CLOUDFLARE_PROJECT_NAME }}
             --branch=${{ github.ref_name }}

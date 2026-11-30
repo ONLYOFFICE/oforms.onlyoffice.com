@@ -48,7 +48,7 @@
  * first import's name, is renamed first.
  *
  * Usage:
- *   node embed/scripts/import-docspace.mjs [--dry-run] [--all] [locale]
+ *   node scripts/import-docspace.mjs [--dry-run] [--all] [locale]
  *
  * --all uploads every file: a changed pdf form often keeps its size (49 of 3,323
  * did when card-title was added), so the size check would skip it.

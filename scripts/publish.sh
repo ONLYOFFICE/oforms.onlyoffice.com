@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Uploads embed/dist to the site bucket and refreshes CloudFront. Used by the deploy
+# Uploads dist/ to the site bucket and refreshes CloudFront. Used by the deploy
 # and by the DocSpace sync, which rebuilds every page after new catalogs land.
 #
-#   AWS_BUCKET_URL=s3://bucket CF_DISTRIBUTION_ID=… embed/scripts/publish.sh
+#   AWS_BUCKET_URL=s3://bucket CF_DISTRIBUTION_ID=… scripts/publish.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${AWS_BUCKET_URL:?}" "${CF_DISTRIBUTION_ID:?}"

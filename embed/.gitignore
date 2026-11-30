@@ -1,8 +1,0 @@
-node_modules/
-dist/
-dist-ssr/
-dist-server/
-server/.env
-NOTES.md
-TODO.md
-CLAUDE.md

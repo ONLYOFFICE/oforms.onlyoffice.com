@@ -91,7 +91,7 @@ export default defineConfig({
     // Card and icon assets are shared with the site. Served over https here,
     // so they are ordinary hashed asset imports — no data-URI inlining needed.
     alias: {
-      "@public": r("../public"),
+      "@public": r("./public"),
       // The site header and footer are written for Next; these two are all they use of it.
       "next/link": r("./src/site/next-link.cjs"),
       "next/router": r("./src/site/next-router.cjs"),
@@ -102,11 +102,6 @@ export default defineConfig({
     preprocessorOptions: {
       scss: { api: "modern-compiler" },
     },
-  },
-
-  server: {
-    // i18n resources are globbed from the repo-root public/locales.
-    fs: { allow: [".."] },
   },
 
   // Copied verbatim into the build output — currently just _headers.

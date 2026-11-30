@@ -1,5 +1,5 @@
-# The API service: one bundled file, no dependencies. Build context: embed/, after
-# `npm run build:server`.
+# The API service: one bundled file, no dependencies. Build context: the repo root,
+# after `npm run build:server`.
 FROM node:24-alpine
 WORKDIR /app
 COPY dist-server/index.js .

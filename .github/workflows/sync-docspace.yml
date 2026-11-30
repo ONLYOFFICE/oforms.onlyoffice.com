@@ -83,7 +83,7 @@ jobs:
         run: |
           export DOCBUILDER_LICENSE="$RUNNER_TEMP/license.xml"
           printf '%s' "$DOCBUILDER_LICENSE_XML" > "$DOCBUILDER_LICENSE"
-          node embed/scripts/sync-docspace.mjs ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.all && '--all' || '' }}
+          node scripts/sync-docspace.mjs ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.all && '--all' || '' }}
 
       # Every page carries catalog data (cards, template pages, the sitemap), so new
       # catalogs mean new pages: rebuild and publish them all (~40 s of prerender). The
@@ -103,7 +103,6 @@ jobs:
 
       - name: Rebuild every page
         if: ${{ !cancelled() && !inputs.dry_run }}
-        working-directory: embed
         env:
           EMBED_DOCSERVICE_URL: ${{ vars.EMBED_DOCSERVICE_URL }}
           EMBED_DOCSERVICE_SECRET: ${{ secrets.EMBED_DOCSERVICE_SECRET }}
@@ -114,4 +113,4 @@ jobs:
         env:
           AWS_BUCKET_URL: ${{ vars.AWS_BUCKET_URL }}
           CF_DISTRIBUTION_ID: ${{ vars.CF_DISTRIBUTION_ID }}
-        run: embed/scripts/publish.sh
+        run: scripts/publish.sh

@@ -33,24 +33,24 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import enEmbed from "../../../../public/locales/en/embed.json";
-import deEmbed from "../../../../public/locales/de/embed.json";
-import frEmbed from "../../../../public/locales/fr/embed.json";
-import esEmbed from "../../../../public/locales/es/embed.json";
-import ptEmbed from "../../../../public/locales/pt/embed.json";
-import itEmbed from "../../../../public/locales/it/embed.json";
-import jaEmbed from "../../../../public/locales/ja/embed.json";
-import zhEmbed from "../../../../public/locales/zh/embed.json";
-import arEmbed from "../../../../public/locales/ar/embed.json";
-import enSeo from "../../../../public/locales/en/category-seo.json";
-import deSeo from "../../../../public/locales/de/category-seo.json";
-import frSeo from "../../../../public/locales/fr/category-seo.json";
-import esSeo from "../../../../public/locales/es/category-seo.json";
-import ptSeo from "../../../../public/locales/pt/category-seo.json";
-import itSeo from "../../../../public/locales/it/category-seo.json";
-import jaSeo from "../../../../public/locales/ja/category-seo.json";
-import zhSeo from "../../../../public/locales/zh/category-seo.json";
-import arSeo from "../../../../public/locales/ar/category-seo.json";
+import enEmbed from "../../../public/locales/en/embed.json";
+import deEmbed from "../../../public/locales/de/embed.json";
+import frEmbed from "../../../public/locales/fr/embed.json";
+import esEmbed from "../../../public/locales/es/embed.json";
+import ptEmbed from "../../../public/locales/pt/embed.json";
+import itEmbed from "../../../public/locales/it/embed.json";
+import jaEmbed from "../../../public/locales/ja/embed.json";
+import zhEmbed from "../../../public/locales/zh/embed.json";
+import arEmbed from "../../../public/locales/ar/embed.json";
+import enSeo from "../../../public/locales/en/category-seo.json";
+import deSeo from "../../../public/locales/de/category-seo.json";
+import frSeo from "../../../public/locales/fr/category-seo.json";
+import esSeo from "../../../public/locales/es/category-seo.json";
+import ptSeo from "../../../public/locales/pt/category-seo.json";
+import itSeo from "../../../public/locales/it/category-seo.json";
+import jaSeo from "../../../public/locales/ja/category-seo.json";
+import zhSeo from "../../../public/locales/zh/category-seo.json";
+import arSeo from "../../../public/locales/ar/category-seo.json";
 
 type TNames = Record<string, string | undefined>;
 type TSeo = Record<string, { title: string; description: string } | undefined>;

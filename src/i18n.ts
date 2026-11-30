@@ -50,7 +50,7 @@ export const NAMESPACES = [
 // All 9 locales are bundled rather than fetched: it is only ~27 KB in total,
 // and it means switching language needs no network at all.
 const modules = import.meta.glob(
-  "../../public/locales/*/{MainTemplate,SearchInput,TemplateModal,NoResultsFound,embed}.json",
+  "../public/locales/*/{MainTemplate,SearchInput,TemplateModal,NoResultsFound,embed}.json",
   { eager: true, import: "default" },
 ) as Record<string, Record<string, string>>;
 
@@ -66,7 +66,7 @@ for (const [path, data] of Object.entries(modules)) {
 // The standalone pages' own strings (template page, form submit): a chunk per file,
 // loaded with the page, so the catalog and Desktop never download them (+6.4 KB gzipped).
 const pageModules = import.meta.glob(
-  "../../public/locales/*/{form,form-submit}.json",
+  "../public/locales/*/{form,form-submit}.json",
   { import: "default" },
 ) as Record<string, () => Promise<Record<string, string>>>;
 

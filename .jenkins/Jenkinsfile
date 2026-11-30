@@ -105,9 +105,9 @@ pipeline {
             sed -i "s^var_app_name^$deploy_app_name^" .jenkins/build.sh
             cp .jenkins/build.sh ".jenkins/${deploy_app_name}_build.sh"
 
-            # The API service (embed/server) reads this at start; the pages are static
-            # files deployed by .github/workflows/deploy-embed.yml, not from here.
-            printf 'EMBED_PUBLIC_URL=%s\n' "$site_url" > embed/server/.env
+            # Jenkins deploys the API service (server/), which reads this at start; the
+            # pages are static files deployed by .github/workflows/deploy-embed.yml.
+            printf 'EMBED_PUBLIC_URL=%s\n' "$site_url" > server/.env
             
             tar -czpf ".jenkins/${deploy_app_name}.tar.gz" \
               --exclude ".git" \

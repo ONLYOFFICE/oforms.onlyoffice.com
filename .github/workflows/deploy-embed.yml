@@ -24,10 +24,9 @@ jobs:
         with:
           node-version: lts/*
           cache: npm
-          cache-dependency-path: embed/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install
-        working-directory: embed
         run: npm ci
 
       - name: Configure AWS credentials
@@ -53,7 +52,6 @@ jobs:
       # (scripts/prerender.mjs). The editor signs in the browser, so its Document
       # Server settings are baked in: the secret ends up public, see README.
       - name: Build and prerender
-        working-directory: embed
         env:
           EMBED_DOCSERVICE_URL: ${{ vars.EMBED_DOCSERVICE_URL }}
           EMBED_DOCSERVICE_SECRET: ${{ secrets.EMBED_DOCSERVICE_SECRET }}
@@ -63,4 +61,4 @@ jobs:
         env:
           AWS_BUCKET_URL: ${{ vars.AWS_BUCKET_URL }}
           CF_DISTRIBUTION_ID: ${{ vars.CF_DISTRIBUTION_ID }}
-        run: embed/scripts/publish.sh
+        run: scripts/publish.sh

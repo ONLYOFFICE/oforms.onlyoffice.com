@@ -54,7 +54,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
-const LOCALES_DIR = path.join(ROOT, "..", "public", "locales");
+const LOCALES_DIR = path.join(ROOT, "public", "locales");
 const LOCALES = ["en", "ar", "de", "es", "fr", "it", "ja", "pt", "zh"];
 const RTL = new Set(["ar"]);
 const PRODUCTION_HOST = "templates.onlyoffice.com";
@@ -400,7 +400,7 @@ for (const file of [
   ...FAVICON_FILES.map((name) => `images/logo/favicons/${name}`),
 ]) {
   fs.mkdirSync(path.dirname(path.join(DIST, file)), { recursive: true });
-  fs.copyFileSync(path.join(ROOT, "..", "public", file), path.join(DIST, file));
+  fs.copyFileSync(path.join(ROOT, "public", file), path.join(DIST, file));
 }
 
 // ---- sitemap.xml, robots.txt ---------------------------------------------

@@ -89,7 +89,7 @@ fi
 
 # Build application with error handling
 log_step "Starting application build..."
-docker run --rm -e NODE_OPTIONS="--max-old-space-size=4096" -v "$BUILD_DIR":"$APP_DIR" -w "$APP_DIR" "$DOCKER_CONTAINER_TAG" sh -c "npm ci && npm run build"
+docker run --rm -e NODE_OPTIONS="--max-old-space-size=4096" -v "$BUILD_DIR":"$APP_DIR" -w "$APP_DIR" "$DOCKER_CONTAINER_TAG" sh -c "npm ci && npm run build:server"
 if [ $? -ne 0 ]; then
     log_step "ERROR: Application build failed. Cleaning up build directory and exiting."
     send_telegram_notification "FAILED"
@@ -132,7 +132,7 @@ mv $BUILD_DIR $APP_DIR
 # Start container if it exists or build and start it
 echo -e "\e[33mStarting the application\e[0m"
 run_app_container() {
-    docker run -d --log-driver=awslogs --log-opt awslogs-region=$AWSLOGS_REGION --log-opt awslogs-group=$AWSLOGS_GROUP --log-opt awslogs-stream=$AWSLOGS_STREAM --name "$APP_NAME" --publish "0.0.0.0:$EXPOSE_PORT:30000" -v "$APP_DIR:$APP_DIR" -w "$APP_DIR" --restart always "$DOCKER_CONTAINER_TAG" npm run start
+    docker run -d --log-driver=awslogs --log-opt awslogs-region=$AWSLOGS_REGION --log-opt awslogs-group=$AWSLOGS_GROUP --log-opt awslogs-stream=$AWSLOGS_STREAM --name "$APP_NAME" --publish "0.0.0.0:$EXPOSE_PORT:30000" -v "$APP_DIR:$APP_DIR" -w "$APP_DIR" --restart always "$DOCKER_CONTAINER_TAG" npm run server
 }
 
 if docker container inspect "$APP_NAME" > /dev/null 2>&1; then

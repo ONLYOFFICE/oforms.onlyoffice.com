@@ -55,7 +55,7 @@
  * Locales render in parallel, RENDERERS at a time, so their output interleaves.
  *
  * Usage:
- *   node embed/scripts/sync-docspace.mjs [--dry-run] [--all]
+ *   node scripts/sync-docspace.mjs [--dry-run] [--all]
  *
  * --all uploads and renders every file, changed or not.
  *
@@ -94,7 +94,7 @@ const PREVIEWS = join(SCRIPTS, "generate-previews.py");
 
 const LOCALES = new Set(["ar", "de", "en", "es", "fr", "it", "ja", "pt", "zh"]);
 const CATEGORIES = new Set(Object.keys(JSON.parse(
-  await readFile(join(SCRIPTS, "../../public/locales/en/embed.json"), "utf8")).CategoryNames));
+  await readFile(join(SCRIPTS, "../public/locales/en/embed.json"), "utf8")).CategoryNames));
 const EXTS = new Set([".docx", ".xlsx", ".pptx", ".pdf"]);
 const PAGE = 100; // DocSpace refuses more.
 const PARALLEL = 4;
