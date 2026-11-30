@@ -23,8 +23,4 @@ npm-debug.log*
 /NOTES.md
 /TODO.md
 
-# local CMS tooling
-/scripts/description-review.mjs
-/scripts/title-review.mjs
-/scripts/download-files.mjs
 __pycache__/
