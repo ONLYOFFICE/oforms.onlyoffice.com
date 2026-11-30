@@ -1,8 +1,9 @@
-# oforms embed (v0)
+# oforms embed
 
-Static templates catalog, loaded by ONLYOFFICE Desktop in an **iframe** so it
-ships without a desktop release. Replaces the app that used to live here and its
-Next.js shims — no dependency on `../src`.
+The templates catalog and website: one static app that ONLYOFFICE Desktop loads in
+an **iframe** (so it ships without a desktop release) and that serves
+templates.onlyoffice.com when opened directly, plus the small API service old
+clients still call (`server/`). It replaced the Next.js website that lived in `../src`.
 
 v0 is a card grid, newest first, with type tabs, pagination, and
 Category, Purpose and Language buttons. No expand-to-full-page, no redesign yet.
@@ -118,7 +119,7 @@ tag in the deployed `index.html`; a local build stamps its own time.
 
 ## API service
 
-`server/` is the API that outlives the Next site: what installed clients and Document
+`server/` is the API that outlived the Next site: what installed clients and Document
 Server call. Plain `node:http`, one bundled file (`npm run build:server` →
 `dist-server/index.js`, ~49 KB, no dependencies; `npm run server` runs it).
 
@@ -130,13 +131,17 @@ Server call. Plain `node:http`, one bundled file (`npm run build:server` →
 | `/api/upload` | DocSpace "Submit to gallery" |
 | `/api/editor-callback` | Document Server, after a fill-only session |
 
-The handlers are the website's own (`../src/pages/api`), run unchanged through a
-stand-in for Next's request and response (`server/next.ts`), so the answers match
-the Next site's byte for byte. They import from `../src` until the Next site is
-retired; then those files move into `server/`. The catalogs are re-read every 10
-minutes. Env: `PORT` (30000), `NEXT_PUBLIC_TEMPLATES_URL` (the bucket),
-`NEXT_PUBLIC_SITE_URL` (for the upload answer). `server/Dockerfile` packs it into a
-`node:24-alpine` image (build context `embed/`, after `npm run build:server`).
+The handlers are the Next site's (`src/pages/api`), moved here unchanged when it was
+retired; `server/http.ts` gives them the request and response they were written
+for, so the answers match the Next site's byte for byte. The catalogs are re-read
+every 10 minutes. Env: `PORT` (30000), `EMBED_TEMPLATES_URL` (the bucket; default
+`https://static-oforms.onlyoffice.com`), `EMBED_PUBLIC_URL` (for the upload
+answer), read from `server/.env` when present.
+
+Deployed by Jenkins (`.jenkins/`) as the Next site was: the repo root's
+`npm ci && npm run build` builds it, `npm run start` runs it on port 30000 in
+`node:24-alpine`. `server/Dockerfile` packs the same file into an image for any
+other host (build context `embed/`, after `npm run build:server`).
 
 ## Deploy
 
@@ -163,7 +168,7 @@ canonicals and the sitemap; only `templates.onlyoffice.com` gets an indexable
 - **CloudFront, once**: attach `cloudfront/viewer-request.js` as a viewer-request
   function on the default behavior (it maps `/x` to `/x/index.html`, removes trailing
   slashes, and redirects the website's old paths), route `/api/*` and `/dashboard/*`
-  to the API origin (the Next server until the API moves), and set a custom error
+  to the API service, and set a custom error
   response for 403 and 404 that serves `/404.html` with status 404.
 - Workflow settings: `EMBED_DOCSERVICE_URL` (variable) and `EMBED_DOCSERVICE_SECRET`
   (secret, though it ends up in the bundle; see "Opened directly").

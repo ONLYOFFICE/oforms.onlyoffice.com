@@ -8,12 +8,6 @@
 # testing
 /coverage
 
-# next.js
-/.next
-/out/
-/static-build/
-
-
 # jenkins
 /.jenkins/
 
@@ -32,10 +26,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
-
-# vercel
-.vercel
 
 # .idea
 .idea
@@ -44,11 +34,6 @@ next-env.d.ts
 /.claude/
 /CLAUDE.md
 
-# sitemap
-/public/sitemap.xml
-
-# robots.txt
-/public/robots.txt
 
 embed/scripts/description-review.mjs
 embed/scripts/title-review.mjs

@@ -9,16 +9,23 @@ ONLYOFFICE Templates is a free collection of ready-made document templates and f
 The [templates.onlyoffice.com](https://templates.onlyoffice.com) website hosts the template catalogue, including:
 
 - Thousands of templates for documents, spreadsheets, presentations, and PDF forms
-- Browsing by category, purpose, country, and file type
-- Search across the whole library with instant suggestions
-- Template pages with previews, descriptions, and downloads in several formats
+- Browsing by category, purpose, and file type
+- Search across the whole library
+- Template pages with previews, descriptions, and downloads
 
 ## Key Features
 
 - Four template types — DOCX, XLSX, PPTX, and fillable PDF forms
 - Nine languages — English, French, German, Spanish, Portuguese, Italian, Japanese, Chinese, and Arabic, each with its own template set
-- Faceted browsing — filter by country, type, purpose, and category, with sorting
+- Browsing by type, purpose, and category
 - Fill out online — open any PDF form directly in ONLYOFFICE editors
+- The same catalog runs inside ONLYOFFICE Desktop's start page
+
+## Repository
+
+Everything is in [`embed/`](embed/README.md): the static app (Vite + React), its
+prerender of every page, and the small Node API service that old Desktop and
+DocSpace versions call. `public/` holds the strings, images and fonts it reads.
 
 ## Licensing
 
