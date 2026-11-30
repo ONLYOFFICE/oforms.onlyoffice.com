@@ -33,37 +33,22 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { TFormNames } from "@src/lib/server/mainView.types";
+import type { ApiRequest, ApiResponse } from "../../http";
 
-export interface ICategoryNode {
-  name: string;
-  urlReq: string;
-  count: number;
-}
+// DocSpace's "Submit to gallery" posts the form here, then opens the URL this answers with.
+// Nothing is kept: the page asks for the form by email.
+export default async function handler(
+  req: ApiRequest,
+  res: ApiResponse,
+) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
 
-export interface IPurposeNode {
-  key: string;
-  name: string;
-}
+  // Read to the end, so the upload is not cut off mid-request.
+  for await (const _ of req);
 
-export interface IMain {
-  children: React.ReactNode;
-  docxForms: number;
-  xlsxForms: number;
-  pptxForms: number;
-  pdfForms: number;
-  countries: {
-    name: string;
-    code: string;
-    count: number;
-  }[];
-  purposes: IPurposeNode[];
-  categoriesByPurpose: Record<string, ICategoryNode[]>;
-  totalCount: number;
-  formNames: TFormNames;
-  skeleton?: React.ReactNode;
-  isInitialLoading?: boolean;
-  selectedCategory?: string;
-  searchOnly?: boolean;
-  redirectToHome?: boolean;
+  const site = (process.env.EMBED_PUBLIC_URL || "").replace(/\/+$/, "");
+  return res.status(200).send(`${site}/form-submit`);
 }

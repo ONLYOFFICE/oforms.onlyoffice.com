@@ -33,70 +33,33 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { TFormat } from "@src/types/data";
-import { TSortKey } from "@src/utils/helpers";
-import {
-  ICategoryNode,
-  IPurposeNode,
-} from "@src/components/modules/Main/Main.types";
-import { ISearchInput } from "@src/components/modules/Main/sub-components/SearchInput/SearchInput.types";
+import { ITemplateCard } from "../types/room";
+import { TFormat } from "../types/data";
 
-export interface ICardView {
-  id: number;
-  name_form: string;
-  description_card: string;
-  url: string;
-  preview: string;
-  format: TFormat;
-  locale?: string;
-}
+// data/, files/ and images/ are siblings in the bucket.
+const ROOT =
+  process.env.EMBED_TEMPLATES_URL ||
+  "https://static-oforms.onlyoffice.com";
 
-export interface IMainSectionView {
-  key: string;
-  label?: string;
-  labelKey?: string;
-  href?: string;
-  data: ICardView[];
-}
+const stemOf = (path: string) => path.slice(0, path.lastIndexOf("."));
 
-export type TFormNames = ISearchInput["formNames"];
+export const catalogUrl = (locale: string) => `${ROOT}/data/${locale}.json`;
 
-export interface IMainFacets {
-  docxForms: number;
-  xlsxForms: number;
-  pptxForms: number;
-  pdfForms: number;
-  countries: {
-    name: string;
-    code: string;
-    count: number;
-  }[];
-  purposes: IPurposeNode[];
-  categoriesByPurpose: Record<string, ICategoryNode[]>;
-  totalCount: number;
-  popularTemplates: ICardView[];
-  isEmpty: boolean;
-}
+export const extOf = ({ path }: Pick<ITemplateCard, "path">) =>
+  path.slice(path.lastIndexOf(".") + 1) as TFormat;
 
-export interface IMainView extends IMainFacets {
-  sections: IMainSectionView[];
-}
+// Desktop picks the editor from everything after the URL's last dot.
+export const fileUrl = (template: ITemplateCard) =>
+  `${ROOT}/files/${template.path}?v=${template.version}.${extOf(template)}`;
 
-export interface IMainViewFilters {
-  locale: string;
-  type: string[];
-  country: string[];
-  category: string[];
-  purpose?: string;
-  sort: TSortKey;
-}
+export const fileName = (template: ITemplateCard) =>
+  `${template.meta["card-title"]}.${extOf(template)}`;
 
-export interface ICategoryView extends IMainView {
-  categoryUrlReq: string;
-}
+export const cardUrl = ({ path, pages, version }: ITemplateCard) =>
+  pages > 0 ? `${ROOT}/images/${stemOf(path)}.card.webp?v=${version}` : "";
 
-export interface ISearchView extends IMainFacets {
-  searchQuery: string;
-  foundForms: ICardView[];
-  hasMatches: boolean;
-}
+export const pageUrls = ({ path, pages, version }: ITemplateCard) =>
+  Array.from(
+    { length: pages },
+    (_, i) => `${ROOT}/images/${stemOf(path)}.page.${i + 1}.webp?v=${version}`,
+  );

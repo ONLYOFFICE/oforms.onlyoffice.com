@@ -33,18 +33,18 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { ALLOWED_TYPES, TAllowedTypes } from "@src/utils/allowedTypes";
-import { getSelectedCountries } from "@src/utils/localeCountry";
-import { normalizeSearchQuery } from "@src/utils/searchQuery";
-import { DEFAULT_PURPOSE_KEY, PURPOSE_BY_CATEGORY } from "@src/utils/purposes";
-import { cardUrl, extOf } from "@src/utils/templateFiles";
+import { ALLOWED_TYPES, TAllowedTypes } from "../../utils/allowedTypes";
+import { getSelectedCountries } from "../../utils/localeCountry";
+import { normalizeSearchQuery } from "../../utils/searchQuery";
+import { DEFAULT_PURPOSE_KEY, PURPOSE_BY_CATEGORY } from "../../utils/purposes";
+import { cardUrl, extOf } from "../../utils/templateFiles";
 import {
   getTemplatesByExt,
   getPopularTemplates,
   getSectionPopularTemplates,
   normalizeSortKey,
   sortForms,
-} from "@src/utils/helpers";
+} from "../../utils/helpers";
 import {
   getCategoriesByPurpose,
   getCountries,
@@ -54,9 +54,9 @@ import {
   getTemplatesByCategory,
   groupFormsByExt,
   resolvePurpose,
-} from "@src/components/templates/Main/Main.utils";
-import { ICategoryNode } from "@src/components/modules/Main/Main.types";
-import { TCatalogItem } from "@src/types/room";
+} from "../../components/templates/Main/Main.utils";
+import { ICategoryNode } from "../../components/modules/Main/Main.types";
+import { TCatalogItem } from "../../types/room";
 import {
   categoryName,
   collatorFor,

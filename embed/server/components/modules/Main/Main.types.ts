@@ -33,33 +33,37 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { ITemplateCard } from "@src/types/room";
-import { TFormat } from "@src/types/data";
+import { TFormNames } from "../../../lib/server/mainView.types";
 
-// data/, files/ and images/ are siblings in the bucket.
-const ROOT =
-  process.env.NEXT_PUBLIC_TEMPLATES_URL ||
-  "https://static-oforms.onlyoffice.com";
+export interface ICategoryNode {
+  name: string;
+  urlReq: string;
+  count: number;
+}
 
-const stemOf = (path: string) => path.slice(0, path.lastIndexOf("."));
+export interface IPurposeNode {
+  key: string;
+  name: string;
+}
 
-export const catalogUrl = (locale: string) => `${ROOT}/data/${locale}.json`;
-
-export const extOf = ({ path }: Pick<ITemplateCard, "path">) =>
-  path.slice(path.lastIndexOf(".") + 1) as TFormat;
-
-// Desktop picks the editor from everything after the URL's last dot.
-export const fileUrl = (template: ITemplateCard) =>
-  `${ROOT}/files/${template.path}?v=${template.version}.${extOf(template)}`;
-
-export const fileName = (template: ITemplateCard) =>
-  `${template.meta["card-title"]}.${extOf(template)}`;
-
-export const cardUrl = ({ path, pages, version }: ITemplateCard) =>
-  pages > 0 ? `${ROOT}/images/${stemOf(path)}.card.webp?v=${version}` : "";
-
-export const pageUrls = ({ path, pages, version }: ITemplateCard) =>
-  Array.from(
-    { length: pages },
-    (_, i) => `${ROOT}/images/${stemOf(path)}.page.${i + 1}.webp?v=${version}`,
-  );
+export interface IMain {
+  children: React.ReactNode;
+  docxForms: number;
+  xlsxForms: number;
+  pptxForms: number;
+  pdfForms: number;
+  countries: {
+    name: string;
+    code: string;
+    count: number;
+  }[];
+  purposes: IPurposeNode[];
+  categoriesByPurpose: Record<string, ICategoryNode[]>;
+  totalCount: number;
+  formNames: TFormNames;
+  skeleton?: React.ReactNode;
+  isInitialLoading?: boolean;
+  selectedCategory?: string;
+  searchOnly?: boolean;
+  redirectToHome?: boolean;
+}

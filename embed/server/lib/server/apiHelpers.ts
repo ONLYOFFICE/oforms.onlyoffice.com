@@ -33,8 +33,28 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { languages } from "@src/config/languages";
+import type { ApiRequest, ApiResponse } from "../../http";
+import { languages } from "../../config/languages";
 
-export interface ILocale {
-  locale: (typeof languages)[number]["shortKey"];
-}
+const LOCALES = languages.map(({ shortKey }) => shortKey);
+
+export const VIEW_CACHE_CONTROL = "no-cache";
+
+export const getSingle = (value: ApiRequest["query"][string]) =>
+  (Array.isArray(value) ? value[0] : value) ?? "";
+
+export const resolveLocale = (value: ApiRequest["query"][string]) => {
+  const raw = getSingle(value);
+  return LOCALES.includes(raw) ? raw : "en";
+};
+
+export const isGetRequest = (
+  req: ApiRequest,
+  res: ApiResponse<{ error: string }>,
+) => {
+  if (req.method === "GET") return true;
+
+  res.setHeader("Allow", "GET");
+  res.status(405).json({ error: "Method not allowed" });
+  return false;
+};

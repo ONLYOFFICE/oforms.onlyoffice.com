@@ -3,8 +3,7 @@
   "compilerOptions": {
     "types": ["node"],
     "lib": ["ES2022", "DOM"],
-    "allowJs": true,
-    "paths": { "@src/*": ["../../src/*"], "@/*": ["../../*"] }
+    "allowJs": true
   },
-  "include": ["*.ts"]
+  "include": ["**/*.ts"]
 }

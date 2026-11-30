@@ -33,22 +33,22 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import type { NextApiRequest, NextApiResponse } from "next";
-import { getCatalog } from "@src/lib/requests/getTemplates";
-import { getSingle } from "@src/lib/server/apiHelpers";
+import type { ApiRequest, ApiResponse } from "../../../http";
+import { getCatalog } from "../../../lib/requests/getTemplates";
+import { getSingle } from "../../../lib/server/apiHelpers";
 import {
   categoryName,
   collatorFor,
   purposeName,
-} from "@src/lib/server/catalogNames";
+} from "../../../lib/server/catalogNames";
 import {
   getCategoriesByPurpose,
   getFilteredForms,
-} from "@src/components/templates/Main/Main.utils";
-import { sortForms, TSortKey } from "@src/utils/helpers";
-import { normalizeSearchQuery } from "@src/utils/searchQuery";
-import { cardUrl, extOf, fileName, fileUrl } from "@src/utils/templateFiles";
-import { TCatalogItem } from "@src/types/room";
+} from "../../../components/templates/Main/Main.utils";
+import { sortForms, TSortKey } from "../../../utils/helpers";
+import { normalizeSearchQuery } from "../../../utils/searchQuery";
+import { cardUrl, extOf, fileName, fileUrl } from "../../../utils/templateFiles";
+import { TCatalogItem } from "../../../types/room";
 
 // Answers, from the room catalog, what old clients still ask Strapi: DocSpace 4.0 its v5 API at
 // /dashboard/v2/api, Desktop 9.0–9.4 the v4 /dashboard/api/oforms. The keys are Strapi's codes.
@@ -79,7 +79,7 @@ const PURPOSE = "filters[subcategories][parent_categories][purpose][key][$eq]";
 const COUNT_EXTENSION =
   "populate[parent_categories][populate][subcategories][populate][oforms][filters][form_exts][ext][$eq]";
 
-type TQuery = NextApiRequest["query"];
+type TQuery = ApiRequest["query"];
 
 // "pt-PT" and "zh-TW" get their language's catalog.
 const localeOf = (query: TQuery) => {
@@ -241,8 +241,8 @@ const desktopOforms = async (query: TQuery) => {
 };
 
 export default async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse,
+  req: ApiRequest,
+  res: ApiResponse,
 ) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   if (req.method === "OPTIONS") {

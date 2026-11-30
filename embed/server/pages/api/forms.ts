@@ -33,8 +33,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import type { NextApiRequest, NextApiResponse } from "next";
-import { getCatalog } from "@src/lib/requests/getTemplates";
+import type { ApiRequest, ApiResponse } from "../../http";
+import { getCatalog } from "../../lib/requests/getTemplates";
 import {
   buildCategoryView,
   buildMainView,
@@ -42,23 +42,23 @@ import {
   resolveCategoryFilters,
   resolveMainFilters,
   resolveSearchFilters,
-} from "@src/lib/server/buildMainView";
+} from "../../lib/server/buildMainView";
 import {
   getSingle,
   isGetRequest,
   resolveLocale,
   VIEW_CACHE_CONTROL,
-} from "@src/lib/server/apiHelpers";
-import { getQueryValues } from "@src/utils/helpers";
+} from "../../lib/server/apiHelpers";
+import { getQueryValues } from "../../utils/helpers";
 import {
   ICategoryView,
   IMainView,
   ISearchView,
-} from "@src/lib/server/mainView.types";
+} from "../../lib/server/mainView.types";
 
 export default async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse<
+  req: ApiRequest,
+  res: ApiResponse<
     IMainView | ICategoryView | ISearchView | { error: string }
   >,
 ) {

@@ -33,47 +33,70 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { TFormat } from "@src/types/data";
+import { TFormat } from "../../types/data";
+import { TSortKey } from "../../utils/helpers";
+import {
+  ICategoryNode,
+  IPurposeNode,
+} from "../../components/modules/Main/Main.types";
+import { ISearchInput } from "../../components/modules/Main/sub-components/SearchInput/SearchInput.types";
 
-// One file of the DocSpace room, as embed/scripts/sync-docspace.mjs writes data/<locale>.json.
-export interface ITemplate {
-  path: string;
+export interface ICardView {
   id: number;
-  version: number;
-  updated: string;
-  // Bytes.
-  size: number;
-  // Preview images, which stop at 10.
-  pages: number;
-  meta: {
-    slug: string;
-    category: string;
-    "card-title": string;
-    "card-text": string;
-    description: string;
-    "seo-title": string;
-    "seo-description": string;
-    added: string;
-    // Sheets of a spreadsheet, pages of the rest.
-    pages?: number;
-    popular?: string;
-  };
+  name_form: string;
+  description_card: string;
+  url: string;
+  preview: string;
+  format: TFormat;
+  locale?: string;
 }
 
-// `meta` is null when the sync's strip failed.
-export type IRoomRecord = Omit<ITemplate, "meta"> & {
-  meta: ITemplate["meta"] | null;
-};
+export interface IMainSectionView {
+  key: string;
+  label?: string;
+  labelKey?: string;
+  href?: string;
+  data: ICardView[];
+}
 
-// What a card needs, so a page does not carry the whole catalog's descriptions.
-export type ITemplateCard = Pick<
-  ITemplate,
-  "path" | "id" | "version" | "pages"
-> & {
-  meta: Pick<ITemplate["meta"], "slug" | "card-title" | "card-text">;
-};
+export type TFormNames = ISearchInput["formNames"];
 
-export type { TFormat };
+export interface IMainFacets {
+  docxForms: number;
+  xlsxForms: number;
+  pptxForms: number;
+  pdfForms: number;
+  countries: {
+    name: string;
+    code: string;
+    count: number;
+  }[];
+  purposes: IPurposeNode[];
+  categoriesByPurpose: Record<string, ICategoryNode[]>;
+  totalCount: number;
+  popularTemplates: ICardView[];
+  isEmpty: boolean;
+}
 
-// A room record with the catalog it came from: other locales stand in for other countries.
-export type TCatalogItem = ITemplate & { locale: string };
+export interface IMainView extends IMainFacets {
+  sections: IMainSectionView[];
+}
+
+export interface IMainViewFilters {
+  locale: string;
+  type: string[];
+  country: string[];
+  category: string[];
+  purpose?: string;
+  sort: TSortKey;
+}
+
+export interface ICategoryView extends IMainView {
+  categoryUrlReq: string;
+}
+
+export interface ISearchView extends IMainFacets {
+  searchQuery: string;
+  foundForms: ICardView[];
+  hasMatches: boolean;
+}

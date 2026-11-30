@@ -33,15 +33,47 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import type { NextApiRequest, NextApiResponse } from "next";
+import { TFormat } from "./data";
 
-// Document Server reports a fill-only session here. Nothing is saved back, since
-// the visitor downloads the filled form, but it expects this acknowledgement.
-export default function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
-    return res.status(405).json({ error: 1 });
-  }
-
-  return res.status(200).json({ error: 0 });
+// One file of the DocSpace room, as embed/scripts/sync-docspace.mjs writes data/<locale>.json.
+export interface ITemplate {
+  path: string;
+  id: number;
+  version: number;
+  updated: string;
+  // Bytes.
+  size: number;
+  // Preview images, which stop at 10.
+  pages: number;
+  meta: {
+    slug: string;
+    category: string;
+    "card-title": string;
+    "card-text": string;
+    description: string;
+    "seo-title": string;
+    "seo-description": string;
+    added: string;
+    // Sheets of a spreadsheet, pages of the rest.
+    pages?: number;
+    popular?: string;
+  };
 }
+
+// `meta` is null when the sync's strip failed.
+export type IRoomRecord = Omit<ITemplate, "meta"> & {
+  meta: ITemplate["meta"] | null;
+};
+
+// What a card needs, so a page does not carry the whole catalog's descriptions.
+export type ITemplateCard = Pick<
+  ITemplate,
+  "path" | "id" | "version" | "pages"
+> & {
+  meta: Pick<ITemplate["meta"], "slug" | "card-title" | "card-text">;
+};
+
+export type { TFormat };
+
+// A room record with the catalog it came from: other locales stand in for other countries.
+export type TCatalogItem = ITemplate & { locale: string };

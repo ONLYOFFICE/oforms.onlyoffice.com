@@ -33,17 +33,17 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { ALLOWED_TYPES, TAllowedTypes } from "@src/utils/allowedTypes";
-import { localeCountry } from "@src/utils/localeCountry";
-import { extOf } from "@src/utils/templateFiles";
+import { ALLOWED_TYPES, TAllowedTypes } from "../../../utils/allowedTypes";
+import { localeCountry } from "../../../utils/localeCountry";
+import { extOf } from "../../../utils/templateFiles";
 import {
   DEFAULT_PURPOSE_KEY,
   PURPOSE_BY_CATEGORY,
   PURPOSE_ORDER,
-} from "@src/utils/purposes";
-import { languages } from "@src/config/languages";
-import { ICategoryNode } from "@src/components/modules/Main/Main.types";
-import { TCatalogItem } from "@src/types/room";
+} from "../../../utils/purposes";
+import { languages } from "../../../config/languages";
+import { ICategoryNode } from "../../modules/Main/Main.types";
+import { TCatalogItem } from "../../../types/room";
 
 type TFormsByExt = Record<TAllowedTypes, TCatalogItem[]>;
 

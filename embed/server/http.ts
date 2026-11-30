@@ -31,9 +31,11 @@
  * Public License v3.
  *
  * SPDX-License-Identifier: AGPL-3.0-only
- *//**
- * Just enough of Next's API request and response for the website's handlers:
- * `req.method`, `req.query` (repeated keys as arrays, keys as written, so
+ */
+
+/**
+ * The request and response the API handlers are written against, which is what
+ * they used of Next's: `req.method`, `req.query` (repeated keys as arrays, keys as written, so
  * `pagination[page]` stays one key; a catch-all route's segments as `path`),
  * `req` as the body stream, and `res.status().json() / .send() / .end()`,
  * `res.setHeader()`.
@@ -42,14 +44,15 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 
 type TQuery = Record<string, string | string[] | undefined>;
 
-export type TRequest = IncomingMessage & { query: TQuery };
+export type ApiRequest = IncomingMessage & { query: TQuery };
 
-export interface IResponse {
-  status(code: number): IResponse;
+// The type parameter documents the body, as Next's did.
+export interface ApiResponse<TBody = unknown> {
+  status(code: number): ApiResponse<TBody>;
   setHeader(
     name: string,
     value: string | number | readonly string[],
-  ): IResponse;
+  ): ApiResponse;
   json(body: unknown): void;
   send(body: string): void;
   end(body?: string): void;
@@ -77,7 +80,7 @@ export async function adapt(
   path?: string[],
 ): Promise<void> {
   const req = Object.assign(incoming, { query: queryOf(url, path) });
-  const res: IResponse = {
+  const res: ApiResponse = {
     status(code) {
       out.statusCode = code;
       return res;
@@ -102,5 +105,5 @@ export async function adapt(
       out.end(body);
     },
   };
-  await (handler as (req: TRequest, res: IResponse) => unknown)(req, res);
+  await (handler as (req: ApiRequest, res: ApiResponse) => unknown)(req, res);
 }

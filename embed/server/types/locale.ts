@@ -33,28 +33,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import type { NextApiRequest, NextApiResponse } from "next";
+import { languages } from "../config/languages";
 
-export const config = {
-  api: {
-    bodyParser: false,
-  },
-};
-
-// DocSpace's "Submit to gallery" posts the form here, then opens the URL this answers with.
-// Nothing is kept: the page asks for the form by email.
-export default async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse,
-) {
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
-    return res.status(405).json({ error: "Method not allowed" });
-  }
-
-  // Read to the end, so the upload is not cut off mid-request.
-  for await (const _ of req);
-
-  const site = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/+$/, "");
-  return res.status(200).send(`${site}/form-submit`);
+export interface ILocale {
+  locale: (typeof languages)[number]["shortKey"];
 }

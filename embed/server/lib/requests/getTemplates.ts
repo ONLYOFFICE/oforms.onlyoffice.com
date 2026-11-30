@@ -33,12 +33,12 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { apiRequest } from "@src/lib/api/apiRequest";
-import { cacheByLocale } from "@src/lib/api/cacheByLocale";
-import { languages } from "@src/config/languages";
-import { ILocale } from "@src/types/locale";
-import { IRoomRecord, ITemplate, TCatalogItem } from "@src/types/room";
-import { catalogUrl } from "@src/utils/templateFiles";
+import { apiRequest } from "../api/apiRequest";
+import { cacheByLocale } from "../api/cacheByLocale";
+import { languages } from "../../config/languages";
+import { ILocale } from "../../types/locale";
+import { IRoomRecord, ITemplate, TCatalogItem } from "../../types/room";
+import { catalogUrl } from "../../utils/templateFiles";
 
 const fetchTemplates = async (
   locale: ILocale["locale"],

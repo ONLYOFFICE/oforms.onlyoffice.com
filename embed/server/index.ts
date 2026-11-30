@@ -31,7 +31,9 @@
  * Public License v3.
  *
  * SPDX-License-Identifier: AGPL-3.0-only
- *//**
+ */
+
+/**
  * The API that outlives the Next site: what installed clients and Document Server
  * call. Plain `node:http`; the pages are static files and never come here.
  *
@@ -42,23 +44,24 @@
  *   /api/upload                    DocSpace's "Submit to gallery"
  *   /api/editor-callback           Document Server, after a fill-only session
  *
- * The handlers are the website's own (`src/pages/api`), run unchanged through a
- * stand-in for Next's request and response, so the answers are the same bytes.
+ * The handlers were the Next site's (`src/pages/api`), moved here unchanged when it
+ * was retired; `http.ts` gives them the request and response they were written for.
  *
- * Env: PORT (default 30000), NEXT_PUBLIC_TEMPLATES_URL (the bucket, as the site
- * reads it), NEXT_PUBLIC_SITE_URL (the site's origin, for the upload answer).
+ * Env: PORT (default 30000), EMBED_TEMPLATES_URL (the bucket; default
+ * https://static-oforms.onlyoffice.com), EMBED_PUBLIC_URL (the site's origin, for
+ * the upload answer).
  */
 import http from "node:http";
-import forms from "@src/pages/api/forms";
-import strapi from "@src/pages/api/strapi/[...path]";
-import upload from "@src/pages/api/upload";
-import editorCallback from "@src/pages/api/editor-callback";
-import { clearLocaleCaches } from "@src/lib/api/cacheByLocale";
-import { adapt, type THandler } from "./next";
+import forms from "./pages/api/forms";
+import strapi from "./pages/api/strapi/[...path]";
+import upload from "./pages/api/upload";
+import editorCallback from "./pages/api/editor-callback";
+import { clearLocaleCaches } from "./lib/api/cacheByLocale";
+import { adapt, type THandler } from "./http";
 
-// The handlers keep each catalog in memory until cleared, and only the site's
-// /api/revalidate cleared it, which nothing called: the live Next site served a
-// version the bucket had replaced a day before. Re-reading every 10 minutes is 9
+// The handlers keep each catalog in memory until cleared. The Next site cleared it
+// only on /api/revalidate, which nothing called, and served a version the bucket
+// had replaced a day before. Re-reading every 10 minutes is 9
 // fetches, and a sync reaches old Desktop and DocSpace within that.
 const REFRESH_MS = 10 * 60 * 1000;
 setInterval(clearLocaleCaches, REFRESH_MS).unref();

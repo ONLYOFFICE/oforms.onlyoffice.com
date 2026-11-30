@@ -33,28 +33,15 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import type { NextApiRequest, NextApiResponse } from "next";
-import { languages } from "@src/config/languages";
+import type { ApiRequest, ApiResponse } from "../../http";
 
-const LOCALES = languages.map(({ shortKey }) => shortKey);
+// Document Server reports a fill-only session here. Nothing is saved back, since
+// the visitor downloads the filled form, but it expects this acknowledgement.
+export default function handler(req: ApiRequest, res: ApiResponse) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: 1 });
+  }
 
-export const VIEW_CACHE_CONTROL = "no-cache";
-
-export const getSingle = (value: NextApiRequest["query"][string]) =>
-  (Array.isArray(value) ? value[0] : value) ?? "";
-
-export const resolveLocale = (value: NextApiRequest["query"][string]) => {
-  const raw = getSingle(value);
-  return LOCALES.includes(raw) ? raw : "en";
-};
-
-export const isGetRequest = (
-  req: NextApiRequest,
-  res: NextApiResponse<{ error: string }>,
-) => {
-  if (req.method === "GET") return true;
-
-  res.setHeader("Allow", "GET");
-  res.status(405).json({ error: "Method not allowed" });
-  return false;
-};
+  return res.status(200).json({ error: 0 });
+}

@@ -33,9 +33,9 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { TAllowedTypes } from "@src/utils/allowedTypes";
-import { extOf } from "@src/utils/templateFiles";
-import { TCatalogItem } from "@src/types/room";
+import { TAllowedTypes } from "./allowedTypes";
+import { extOf } from "./templateFiles";
+import { TCatalogItem } from "../types/room";
 
 export const getQueryValues = (
   value: string | string[] | undefined,
