@@ -62,20 +62,6 @@ const root = () => new URL("../", new URL(`${DATA_URL}/`, getEnv().base));
 export const fileUrl = (template: ITemplate) =>
   `${root()}files/${template.path}?v=${template.version}.${extOf(template)}`;
 
-const withQuery = (params: Record<string, string>) =>
-  `?${new URLSearchParams(params)}`;
-
-// The catalog's language is `lang`, dropped when it follows the page's.
-const languages = (lang: Locale, locale: Locale): Record<string, string> =>
-  lang === locale ? { locale } : { locale, lang };
-
-// Standalone, a template's own page: slugs are unique per language only.
-export const pageUrl = (template: ITemplate, lang: Locale, locale: Locale) =>
-  withQuery({ ...languages(lang, locale), template: template.meta.slug });
-
-export const catalogHref = (lang: Locale, locale: Locale) =>
-  withQuery(languages(lang, locale));
-
 export const pageImageUrl = ({ path, version }: ITemplate) =>
   `${root()}images/${path.slice(0, path.lastIndexOf("."))}.page.1.webp?v=${version}`;
 

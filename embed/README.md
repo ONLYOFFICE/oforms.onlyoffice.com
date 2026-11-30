@@ -31,6 +31,17 @@ npm run build
 | `locale` | page language: `ar de en es fr it ja pt zh` |
 | `lang` | catalog language, same values — omitted follows `locale` |
 
+Opened directly, the page uses the website's paths instead (`src/route.ts`):
+
+| Path | Page |
+|---|---|
+| `/`, `/<locale>` | the catalog in that language (`en` has no prefix) |
+| `/<category>`, `/<locale>/<category>` | the catalog with that category picked |
+| `/<slug>`, `/<locale>/<slug>` | a template's page; the prefix is the template's language, and `?lang=` the page's when it differs |
+
+There, the path wins over `?locale=` and `?category=`, which old links still carry,
+and the first filter change moves them into the path.
+
 The grid shows **one file type at a time** — no template exists in two formats,
 so the tabs partition the catalog rather than filter it. `?type=` pins the
 opening tab.

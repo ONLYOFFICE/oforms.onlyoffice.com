@@ -33,6 +33,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { CardGrid } from "../CardGrid/CardGrid";
 import type { Locale } from "../../locale";
@@ -44,6 +45,14 @@ import {
 } from "../../types";
 import styles from "./Shelves.module.scss";
 
+// A modified or middle click keeps the browser's own handling: a new tab or window.
+const isPlainClick = (event: MouseEvent<HTMLAnchorElement>) =>
+  event.button === 0 &&
+  !event.metaKey &&
+  !event.ctrlKey &&
+  !event.shiftKey &&
+  !event.altKey;
+
 // The standalone grid's widest row.
 const SHELF_SIZE = 6;
 
@@ -53,6 +62,8 @@ interface IShelvesProps {
   onSelect: (template: ITemplate) => void;
   onSeeAll: (type: string) => void;
   hrefOf?: (template: ITemplate) => string;
+  // Standalone: "See all" is a link crawlers follow; a plain click still filters in place.
+  seeAllHref?: (type: string) => string;
 }
 
 /** The standalone start page: the first row of each format, in catalog order. */
@@ -62,6 +73,7 @@ const Shelves = ({
   onSelect,
   onSeeAll,
   hrefOf,
+  seeAllHref,
 }: IShelvesProps) => {
   const { t } = useTranslation("MainTemplate");
 
@@ -77,15 +89,29 @@ const Shelves = ({
               <h2 className={styles["shelf-title"]}>
                 {t(TYPE_LABEL_KEYS[type])}
               </h2>
-              {all.length > SHELF_SIZE && (
-                <button
-                  type="button"
-                  className={styles["shelf-more"]}
-                  onClick={() => onSeeAll(type)}
-                >
-                  {t("SeeAll", { ns: "embed" })}
-                </button>
-              )}
+              {all.length > SHELF_SIZE &&
+                (seeAllHref ? (
+                  <a
+                    className={styles["shelf-more"]}
+                    href={seeAllHref(type)}
+                    onClick={(event) => {
+                      if (isPlainClick(event)) {
+                        event.preventDefault();
+                        onSeeAll(type);
+                      }
+                    }}
+                  >
+                    {t("SeeAll", { ns: "embed" })}
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    className={styles["shelf-more"]}
+                    onClick={() => onSeeAll(type)}
+                  >
+                    {t("SeeAll", { ns: "embed" })}
+                  </button>
+                ))}
             </div>
             <CardGrid
               templates={all.slice(0, SHELF_SIZE)}

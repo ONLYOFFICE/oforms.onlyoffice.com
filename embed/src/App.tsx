@@ -51,7 +51,8 @@ import { SearchBox } from "./components/SearchBox/SearchBox";
 import { Shelves } from "./components/Shelves/Shelves";
 import { TemplateModal } from "./components/TemplateModal/TemplateModal";
 import { TypeFilter } from "./components/TypeFilter/TypeFilter";
-import { loadCatalog, pageUrl } from "./data";
+import { loadCatalog } from "./data";
+import { templatePath } from "./route";
 import { getFilteredForms } from "./lib/filters";
 import { initI18n } from "./i18n";
 import {
@@ -61,7 +62,7 @@ import {
   storeLang,
   type Locale,
 } from "./locale";
-import { writeQuery, type ICatalogQuery } from "./query";
+import { queryHref, writeQuery, type ICatalogQuery } from "./query";
 import { isStandalone } from "./env";
 import { notifyReady, onHostMessage, requestOpenTemplate } from "./bridge";
 import { applyTheme, isTheme } from "./theme";
@@ -243,7 +244,7 @@ const App = ({ initialQuery, initialCatalog }: IAppProps) => {
   }, [templates, query.type, category, query.purpose, query.q]);
 
   const hrefOf = standalone
-    ? (template: ITemplate) => pageUrl(template, lang, query.locale)
+    ? (template: ITemplate) => templatePath(template, lang, query.locale)
     : undefined;
 
   // The start page shows every format's first row and has no pages.
@@ -351,6 +352,11 @@ const App = ({ initialQuery, initialCatalog }: IAppProps) => {
               onSelect={setSelected}
               onSeeAll={(type) => filter({ type })}
               hrefOf={hrefOf}
+              seeAllHref={
+                standalone
+                  ? (type) => queryHref({ ...query, category, type, page: 1 })
+                  : undefined
+              }
             />
           ) : (
             <CardGrid

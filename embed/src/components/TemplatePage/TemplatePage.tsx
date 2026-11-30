@@ -33,7 +33,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */ import { useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { catalogHref, fileUrl, pageImageUrl } from "../../data";
+import { fileUrl, pageImageUrl } from "../../data";
+import { defaultType, queryHref } from "../../query";
 import { extOf, type ITemplate } from "../../types";
 import { isRtlLocale, type Locale } from "../../locale";
 import { TemplateDetails } from "../TemplateModal/TemplateDetails";
@@ -59,7 +60,18 @@ const TemplatePage = ({ template, lang, locale }: ITemplatePageProps) => {
 
   return (
     <main className={styles.page}>
-      <a className={styles.back} href={catalogHref(lang, locale)}>
+      <a
+        className={styles.back}
+        href={queryHref({
+          q: "",
+          type: defaultType(),
+          category: "",
+          purpose: "",
+          page: 1,
+          locale,
+          lang: lang === locale ? "" : lang,
+        })}
+      >
         {t("BrowseAllTemplates", { ns: "MainTemplate" })}
       </a>
 

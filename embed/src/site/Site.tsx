@@ -3,16 +3,17 @@ import { OOFooter } from "onlyoffice-react-ui-kit/footer";
 import "onlyoffice-react-ui-kit/header/css";
 import "onlyoffice-react-ui-kit/footer/css";
 import { LANGUAGES, type Locale } from "../locale";
+import { catalogPath } from "../route";
 import styles from "./Site.module.scss";
 
 const SITE_URL = process.env.EMBED_SITE_URL;
 
-// A full reload: the page reads its locale once, from the url.
+// A full load of that language's home page, as the website's language links do.
 const languages = LANGUAGES.map(({ shortKey, longKey }) => ({
   key: shortKey,
   shortKey,
   name: longKey,
-  href: `?locale=${shortKey}`,
+  href: catalogPath(shortKey),
 }));
 
 const SiteHeader = ({ locale }: { locale: Locale }) => (

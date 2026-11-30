@@ -41,6 +41,7 @@ import {
   readStoredLang,
   type Locale,
 } from "./locale";
+import { catalogPath, isCategory, parsePath } from "./route";
 import { PURPOSE_ORDER, TYPE_ORDER } from "./types";
 
 const allowedOr = (
@@ -67,21 +68,45 @@ const params = () => new URLSearchParams(window.location.search);
 // Standalone, no type is the start page: one row per format.
 export const defaultType = () => (isStandalone() ? "" : TYPE_ORDER[0]);
 
-/** Browser only: the url, Desktop's language and the stored pick. */
+/**
+ * Browser only: the url, Desktop's language and the stored pick. Standalone, the
+ * path's prefix and category win over `?locale=` and `?category=`, which old links
+ * still carry and `writeQuery` then moves into the path.
+ */
 export function readQuery(): ICatalogQuery {
   const p = params();
   const page = Number.parseInt(p.get("page") ?? "1", 10);
   const lang = p.get("lang");
+  const path = isStandalone() ? parsePath(window.location.pathname) : null;
 
   return {
     q: (p.get("q") ?? "").trim(),
     type: allowedOr(p.get("type"), TYPE_ORDER, defaultType()),
-    category: p.get("category") ?? "",
+    category:
+      path?.slug && isCategory(path.slug)
+        ? path.slug
+        : (p.get("category") ?? ""),
     purpose: allowedOr(p.get("purpose"), PURPOSE_ORDER, ""),
     page: Number.isFinite(page) && page > 0 ? page : 1,
-    locale: normalizeLocale(p.get("locale") || readDesktopLang()),
+    locale:
+      path?.locale ?? normalizeLocale(p.get("locale") || readDesktopLang()),
     lang: isLocale(lang) ? lang : (readStoredLang() ?? ""),
   };
+}
+
+/**
+ * The standalone url of a catalog state: language and category in the path, the
+ * rest as params, defaults left out. Pure, so links render the same in the prerender.
+ */
+export function queryHref(query: ICatalogQuery): string {
+  const search = new URLSearchParams();
+  if (query.q) search.set("q", query.q);
+  if (query.type !== defaultType()) search.set("type", query.type);
+  if (query.purpose) search.set("purpose", query.purpose);
+  if (query.page > 1) search.set("page", String(query.page));
+  if (query.lang) search.set("lang", query.lang);
+  const rest = search.toString();
+  return catalogPath(query.locale, query.category) + (rest ? `?${rest}` : "");
 }
 
 /**
@@ -89,6 +114,11 @@ export function readQuery(): ICatalogQuery {
  * Keeps params it does not own untouched.
  */
 export function writeQuery(query: ICatalogQuery): void {
+  if (isStandalone()) {
+    window.history.replaceState(window.history.state, "", queryHref(query));
+    return;
+  }
+
   const next = params();
 
   const set = (key: string, value: string) => {

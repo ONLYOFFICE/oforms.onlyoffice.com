@@ -41,7 +41,8 @@ import { configureEnv, isStandalone, readBrowserEnv } from "./env";
 import { loadCatalog } from "./data";
 import { initI18n } from "./i18n";
 import { readQuery } from "./query";
-import type { Locale } from "./locale";
+import { isLocale, type Locale } from "./locale";
+import { isCategory, parsePath } from "./route";
 import type { ITemplate } from "./types";
 
 // Separate chunks, fetched only standalone: Desktop never downloads them.
@@ -78,11 +79,30 @@ async function findTemplate(lang: Locale, slug: string) {
   }
 }
 
+// The prefix is the template's language; `?lang=` the page's when it differs.
+function templatePage(slug: string, lang: Locale): TPage {
+  const ui = new URLSearchParams(location.search).get("lang");
+  return {
+    kind: "template",
+    slug,
+    template: null,
+    lang,
+    locale: isLocale(ui) ? ui : lang,
+  };
+}
+
 async function start(): Promise<void> {
   configureEnv(readBrowserEnv());
-  const query = readQuery();
-  const lang = query.lang || query.locale;
-  await initI18n(query.locale);
+
+  // Standalone only: in a frame a card opens the modal and never links to a page.
+  const path = isStandalone() ? parsePath(location.pathname) : null;
+  const page: TPage =
+    path?.slug && !isCategory(path.slug)
+      ? templatePage(path.slug, path.locale ?? "en")
+      : { kind: "catalog", query: readQuery() };
+  const locale = page.kind === "catalog" ? page.query.locale : page.locale;
+  const lang = page.kind === "catalog" ? page.query.lang || locale : page.lang;
+  await initI18n(locale);
 
   const container = document.getElementById("root");
   if (!container) {
@@ -91,14 +111,6 @@ async function start(): Promise<void> {
   }
 
   const prerendered = readPrerendered();
-  // Standalone only: in a frame a card opens the modal and never links here.
-  const slug = isStandalone()
-    ? new URLSearchParams(location.search).get("template")
-    : null;
-
-  const page: TPage = slug
-    ? { kind: "template", slug, template: null, lang, locale: query.locale }
-    : { kind: "catalog", query };
   const reuse = isStandalone() && prerendered?.key === pageKey(page);
 
   if (page.kind === "template") {
