@@ -116,6 +116,28 @@ in `index.html`, so no request is needed to learn it. The deploy stamps the
 newest catalog's upload time (`EMBED_DATA_TIME`), and each sync rewrites that
 tag in the deployed `index.html`; a local build stamps its own time.
 
+## API service
+
+`server/` is the API that outlives the Next site: what installed clients and Document
+Server call. Plain `node:http`, one bundled file (`npm run build:server` →
+`dist-server/index.js`, ~49 KB, no dependencies; `npm run server` runs it).
+
+| Route | Caller |
+|---|---|
+| `/dashboard/api/oforms` | Desktop 9.0–9.4 (Strapi v4 shape) |
+| `/dashboard/v2/api/*`, `/api/strapi/*` | DocSpace 4.0 (Strapi v5 shape) |
+| `/api/forms` | the website's catalog view |
+| `/api/upload` | DocSpace "Submit to gallery" |
+| `/api/editor-callback` | Document Server, after a fill-only session |
+
+The handlers are the website's own (`../src/pages/api`), run unchanged through a
+stand-in for Next's request and response (`server/next.ts`), so the answers match
+the Next site's byte for byte. They import from `../src` until the Next site is
+retired; then those files move into `server/`. The catalogs are re-read every 10
+minutes. Env: `PORT` (30000), `NEXT_PUBLIC_TEMPLATES_URL` (the bucket),
+`NEXT_PUBLIC_SITE_URL` (for the upload answer). `server/Dockerfile` packs it into a
+`node:24-alpine` image (build context `embed/`, after `npm run build:server`).
+
 ## Deploy
 
 S3 behind CloudFront is production, Cloudflare Pages is for testing.
