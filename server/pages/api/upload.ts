@@ -49,6 +49,6 @@ export default async function handler(
   // Read to the end, so the upload is not cut off mid-request.
   for await (const _ of req);
 
-  const site = (process.env.EMBED_PUBLIC_URL || "").replace(/\/+$/, "");
+  const site = (process.env.PUBLIC_URL || "").replace(/\/+$/, "");
   return res.status(200).send(`${site}/form-submit`);
 }

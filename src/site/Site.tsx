@@ -6,7 +6,7 @@ import { LANGUAGES, type Locale } from "../locale";
 import { catalogPath } from "../route";
 import styles from "./Site.module.scss";
 
-const SITE_URL = process.env.EMBED_SITE_URL;
+const SITE_URL = process.env.SITE_URL;
 
 // A full load of that language's home page, as the website's language links do.
 const languages = LANGUAGES.map(({ shortKey, longKey }) => ({

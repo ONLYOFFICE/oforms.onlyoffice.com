@@ -39,7 +39,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>ONLYOFFICE Templates</title>
     <!-- The sync rewrites this in the deployed file; vite.config.ts fills it in a build. -->
-    <meta name="embed-data-version" content="__EMBED_DATA_VERSION__">
+    <meta name="embed-data-version" content="__DATA_VERSION__">
 
     <!-- Load the theme and the Desktop or standalone flag for smooth rendering: module
          scripts are deferred, so from main.tsx the light palette would paint
@@ -98,7 +98,7 @@
         link.as = "fetch";
         link.crossOrigin = "anonymous";
         link.setAttribute("fetchpriority", "high");
-        link.href = "__EMBED_DATA_URL__/" + lang + ".json?v=" + version;
+        link.href = "__DATA_URL__/" + lang + ".json?v=" + version;
         document.head.appendChild(link);
       })();
     </script>

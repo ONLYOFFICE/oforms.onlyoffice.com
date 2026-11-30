@@ -38,7 +38,7 @@ import { TFormat } from "../types/data";
 
 // data/, files/ and images/ are siblings in the bucket.
 const ROOT =
-  process.env.EMBED_TEMPLATES_URL ||
+  process.env.TEMPLATES_URL ||
   "https://static-oforms.onlyoffice.com";
 
 const stemOf = (path: string) => path.slice(0, path.lastIndexOf("."));

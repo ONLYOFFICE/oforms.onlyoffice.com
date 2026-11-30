@@ -92,13 +92,13 @@ adds the website's announce line, header and footer —
 `OOAdventAnnounce`/`OOHeader`/`OOFooter` from
 `onlyoffice-react-ui-kit`, with `next/link` and `next/router` aliased to stand-ins
 in `src/site/` — and the whole document scrolls. They load as a separate chunk,
-so a framed page never fetches them. Their links point at `EMBED_SITE_URL`
+so a framed page never fetches them. Their links point at `SITE_URL`
 (default `https://www.onlyoffice.com`).
 
 `/editor?lang=<ui>&formlang=<template's language>&filename=<slug>` fills a template
 online, as the website's "Fill out" did. The page signs the Document Server config
-itself (HS256 via Web Crypto), so it needs `EMBED_DOCSERVICE_URL` and
-`EMBED_DOCSERVICE_SECRET` at build time. **The secret ends up in the public
+itself (HS256 via Web Crypto), so it needs `DOCSERVICE_URL` and
+`DOCSERVICE_SECRET` at build time. **The secret ends up in the public
 bundle**: it must be a Document Server's that serves only these templates. Without
 the two settings the page says the template could not be loaded.
 
@@ -113,7 +113,7 @@ fallback. `desktopVars.ts` is the one file that touches it.
 - **page → host:** `{type:"ready"}`, `{type:"openTemplate", file, template}`
 - **host → page:** `{type:"theme", value:"light"|"dark"}`, `{type:"locale", value}`
 
-Inbound origins are checked against `EMBED_HOST_ORIGINS` (default
+Inbound origins are checked against `HOST_ORIGINS` (default
 `null,file://` — a `file://` host reports origin `"null"`).
 
 > Desktop grants this frame all 197 native methods, which it arguably should
@@ -127,12 +127,12 @@ The catalogs live outside the deploy, in the bucket the DocSpace sync writes:
 `{path, id, version, updated, size, pages, meta}`, with `meta` holding the
 catalog properties (`slug`, `category`, `card-title`, `description`, `added`).
 The file is `files/<path>`, its card `images/<path without ext>.card.webp`.
-At runtime one locale is fetched from `EMBED_DATA_URL` (default
+At runtime one locale is fetched from `DATA_URL` (default
 `https://static-oforms.onlyoffice.com/data`) as `<locale>.json?v=<stamp>` and
 converted to templates in `src/data.ts`. All of it is immutable: files and images
 carry their DocSpace `?v=<version>`, the catalogs the `embed-data-version` meta tag
 in `index.html`, so no request is needed to learn it. The deploy stamps the
-newest catalog's upload time (`EMBED_DATA_TIME`), and each sync rewrites that
+newest catalog's upload time (`DATA_TIME`), and each sync rewrites that
 tag in the deployed `index.html`; a local build stamps its own time.
 
 ## API service
@@ -152,8 +152,8 @@ Server call. Plain `node:http`, one bundled file (`npm run build:server` →
 The handlers are the Next site's (`src/pages/api`), moved here unchanged when it was
 retired; `server/http.ts` gives them the request and response they were written
 for, so the answers match the Next site's byte for byte. The catalogs are re-read
-every 10 minutes. Env: `PORT` (30000), `EMBED_TEMPLATES_URL` (the bucket; default
-`https://static-oforms.onlyoffice.com`), `EMBED_PUBLIC_URL` (for the upload
+every 10 minutes. Env: `PORT` (30000), `TEMPLATES_URL` (the bucket; default
+`https://static-oforms.onlyoffice.com`), `PUBLIC_URL` (for the upload
 answer), read from `server/.env` when present.
 
 Deployed by Jenkins (`.jenkins/`) as the Next site was: `npm ci && npm run
@@ -169,9 +169,9 @@ S3 behind CloudFront is production, Cloudflare Pages is for testing.
 `scripts/prerender.mjs`: the catalog home and category pages, one page per
 template, form-submit, the editor shell, `404.html`, `sitemap.xml` and `robots.txt`,
 each with the website's title, description, canonical and hreflang. ~3,500 pages in
-~40 s. Env: `EMBED_DATA_URL` (catalogs), `EMBED_PUBLIC_URL` (the site's origin for
+~40 s. Env: `DATA_URL` (catalogs), `PUBLIC_URL` (the site's origin for
 canonicals and the sitemap; only `templates.onlyoffice.com` gets an indexable
-`robots.txt`), `EMBED_DATA_DIR` (read catalogs from disk, for tests).
+`robots.txt`), `DATA_DIR` (read catalogs from disk, for tests).
 
 - **Production**: `.github/workflows/deploy-embed.yml`, by hand. Prerender, then
   `scripts/publish.sh`: assets immutable and never deleted on upload (pages cached
@@ -187,7 +187,7 @@ canonicals and the sitemap; only `templates.onlyoffice.com` gets an indexable
   slashes, and redirects the website's old paths), route `/api/*` and `/dashboard/*`
   to the API service, and set a custom error
   response for 403 and 404 that serves `/404.html` with status 404.
-- Workflow settings: `EMBED_DOCSERVICE_URL` (variable) and `EMBED_DOCSERVICE_SECRET`
+- Workflow settings: `DOCSERVICE_URL` (variable) and `DOCSERVICE_SECRET`
   (secret, though it ends up in the bundle; see "Opened directly").
 
 ### Cloudflare Pages
@@ -198,7 +198,7 @@ does **not** need to be connected to a git repo.
 Ad hoc, from a local build:
 
 ```bash
-EMBED_PUBLIC_URL=https://<branch>.<project>.pages.dev npm run prerender
+PUBLIC_URL=https://<branch>.<project>.pages.dev npm run prerender
 npx wrangler pages deploy dist --project-name=<project>
 ```
 

@@ -107,7 +107,7 @@ pipeline {
 
             # Jenkins deploys the API service (server/), which reads this at start; the
             # pages are static files deployed by .github/workflows/deploy-embed.yml.
-            printf 'EMBED_PUBLIC_URL=%s\n' "$site_url" > server/.env
+            printf 'PUBLIC_URL=%s\n' "$site_url" > server/.env
             
             tar -czpf ".jenkins/${deploy_app_name}.tar.gz" \
               --exclude ".git" \

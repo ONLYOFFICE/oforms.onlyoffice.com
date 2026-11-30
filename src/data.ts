@@ -44,7 +44,7 @@ import {
   type ITemplate,
 } from "./types";
 
-const DATA_URL = (process.env.EMBED_DATA_URL || "").replace(/\/$/, "");
+const DATA_URL = (process.env.DATA_URL || "").replace(/\/$/, "");
 
 // fetch never times out on its own: without this, a stalled response would
 // keep the loading state up forever instead of retrying and showing the error.
@@ -119,7 +119,7 @@ export async function loadCatalog(
   locale: Locale,
   signal?: AbortSignal,
 ): Promise<ITemplate[]> {
-  if (!DATA_URL) throw new Error("EMBED_DATA_URL is not configured");
+  if (!DATA_URL) throw new Error("DATA_URL is not configured");
 
   for (let attempt = 0; ; attempt++) {
     try {

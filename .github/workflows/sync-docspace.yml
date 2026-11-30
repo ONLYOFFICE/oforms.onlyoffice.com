@@ -99,13 +99,13 @@ jobs:
           time=$(aws s3api list-objects-v2 --bucket "${path%%/*}" --prefix "${prefix%files}data/" \
             --query 'max(Contents[].LastModified)' --output text)
           test "$time" != None
-          echo "EMBED_DATA_TIME=$time" >> "$GITHUB_ENV"
+          echo "DATA_TIME=$time" >> "$GITHUB_ENV"
 
       - name: Rebuild every page
         if: ${{ !cancelled() && !inputs.dry_run }}
         env:
-          EMBED_DOCSERVICE_URL: ${{ vars.EMBED_DOCSERVICE_URL }}
-          EMBED_DOCSERVICE_SECRET: ${{ secrets.EMBED_DOCSERVICE_SECRET }}
+          DOCSERVICE_URL: ${{ vars.DOCSERVICE_URL }}
+          DOCSERVICE_SECRET: ${{ secrets.DOCSERVICE_SECRET }}
         run: npm ci && npm run prerender
 
       - name: Publish

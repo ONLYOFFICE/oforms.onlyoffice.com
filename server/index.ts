@@ -47,8 +47,8 @@
  * The handlers were the Next site's (`src/pages/api`), moved here unchanged when it
  * was retired; `http.ts` gives them the request and response they were written for.
  *
- * Env: PORT (default 30000), EMBED_TEMPLATES_URL (the bucket; default
- * https://static-oforms.onlyoffice.com), EMBED_PUBLIC_URL (the site's origin, for
+ * Env: PORT (default 30000), TEMPLATES_URL (the bucket; default
+ * https://static-oforms.onlyoffice.com), PUBLIC_URL (the site's origin, for
  * the upload answer).
  */
 import http from "node:http";

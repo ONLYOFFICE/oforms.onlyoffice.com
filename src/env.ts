@@ -45,7 +45,7 @@ interface IEnv {
   mode: TMode;
   /** The catalogs' `?v=` stamp. */
   dataVersion: string;
-  /** What a relative `EMBED_DATA_URL` resolves against. */
+  /** What a relative `DATA_URL` resolves against. */
   base: string;
 }
 

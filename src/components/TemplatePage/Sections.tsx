@@ -57,7 +57,7 @@ const tagged = (text: string, wrap: (inner: string) => ReactNode) => {
   );
 };
 
-const SITE_URL = (process.env.EMBED_SITE_URL || "").replace(/\/$/, "");
+const SITE_URL = (process.env.SITE_URL || "").replace(/\/$/, "");
 const sitePath = (locale: Locale) =>
   `${SITE_URL}${locale === "en" ? "" : `/${locale}`}`;
 

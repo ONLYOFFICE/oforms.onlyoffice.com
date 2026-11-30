@@ -50,7 +50,7 @@ interface ITemplateButtonsProps {
   locale: Locale;
 }
 
-const SITE_URL = (process.env.EMBED_SITE_URL || "").replace(/\/$/, "");
+const SITE_URL = (process.env.SITE_URL || "").replace(/\/$/, "");
 
 /**
  * Fill out opens the online editor; Edit template asks the installed Desktop

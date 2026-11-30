@@ -41,30 +41,30 @@ const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
 // data/<locale>.json, written by sync-docspace.mjs next to the files it lists.
 const DATA_URL =
-  process.env.EMBED_DATA_URL || "https://static-oforms.onlyoffice.com/data";
+  process.env.DATA_URL || "https://static-oforms.onlyoffice.com/data";
 
 // The ?v= stamp, in index.html's meta tag rather than fetched: fetching it cost a serial
 // round trip before the catalog url could be built, 369 → ~550 ms cold. The deploy runs
 // after the sync and passes the newest catalog's upload time, so a code-only deploy keeps
 // the stamp; a local build has no bucket to ask and takes its own time.
-const DATA_VERSION = new Date(process.env.EMBED_DATA_TIME || Date.now())
+const DATA_VERSION = new Date(process.env.DATA_TIME || Date.now())
   .toISOString()
   .replace(/\D/g, "")
   .slice(0, 14);
 
 // Origins allowed to talk to this page over postMessage. Desktop's start page runs
 // from onlyoffice://plugin/…; a file:// host reports origin "null".
-const HOST_ORIGINS = process.env.EMBED_HOST_ORIGINS || "null,file://,onlyoffice://plugin";
+const HOST_ORIGINS = process.env.HOST_ORIGINS || "null,file://,onlyoffice://plugin";
 
 // Where the site header and footer point their links, as on the website.
-const SITE_URL = process.env.EMBED_SITE_URL || "https://www.onlyoffice.com";
+const SITE_URL = process.env.SITE_URL || "https://www.onlyoffice.com";
 
 const stampVersion = () => ({
   name: "embed-data-version",
   transformIndexHtml: (html: string) =>
     html
-      .replace("__EMBED_DATA_VERSION__", DATA_VERSION)
-      .replace("__EMBED_DATA_URL__", DATA_URL.replace(/\/$/, "")),
+      .replace("__DATA_VERSION__", DATA_VERSION)
+      .replace("__DATA_URL__", DATA_URL.replace(/\/$/, "")),
 });
 
 export default defineConfig({
@@ -75,15 +75,15 @@ export default defineConfig({
   base: "/",
 
   define: {
-    "process.env.EMBED_DATA_URL": JSON.stringify(DATA_URL),
-    "process.env.EMBED_HOST_ORIGINS": JSON.stringify(HOST_ORIGINS),
-    "process.env.EMBED_SITE_URL": JSON.stringify(SITE_URL),
+    "process.env.DATA_URL": JSON.stringify(DATA_URL),
+    "process.env.HOST_ORIGINS": JSON.stringify(HOST_ORIGINS),
+    "process.env.SITE_URL": JSON.stringify(SITE_URL),
     // Public once built: the secret must be a Document Server's that serves only these templates.
-    "process.env.EMBED_DOCSERVICE_URL": JSON.stringify(
-      process.env.EMBED_DOCSERVICE_URL || "",
+    "process.env.DOCSERVICE_URL": JSON.stringify(
+      process.env.DOCSERVICE_URL || "",
     ),
-    "process.env.EMBED_DOCSERVICE_SECRET": JSON.stringify(
-      process.env.EMBED_DOCSERVICE_SECRET || "",
+    "process.env.DOCSERVICE_SECRET": JSON.stringify(
+      process.env.DOCSERVICE_SECRET || "",
     ),
   },
 

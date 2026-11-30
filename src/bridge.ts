@@ -44,7 +44,7 @@ import { fileUrl } from "./data";
 import { openTemplateNatively } from "./desktopVars";
 import { extOf, type ITemplate } from "./types";
 
-const ALLOWED_ORIGINS = (process.env.EMBED_HOST_ORIGINS || "")
+const ALLOWED_ORIGINS = (process.env.HOST_ORIGINS || "")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);

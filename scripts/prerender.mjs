@@ -43,8 +43,8 @@
  * Paths are the website's: `/<slug>`, `/<locale>/<slug>`, written as
  * `<path>/index.html`; the host maps `/x` to `/x/index.html` and serves 404.html.
  *
- * Env: EMBED_DATA_URL (catalogs, as in the build), EMBED_DATA_DIR (read the
- * catalogs from disk instead, for tests), EMBED_PUBLIC_URL (the site's origin, for
+ * Env: DATA_URL (catalogs, as in the build), DATA_DIR (read the
+ * catalogs from disk instead, for tests), PUBLIC_URL (the site's origin, for
  * canonicals and the sitemap; default https://templates.onlyoffice.com).
  */
 
@@ -60,12 +60,12 @@ const RTL = new Set(["ar"]);
 const PRODUCTION_HOST = "templates.onlyoffice.com";
 
 const SITE = (
-  process.env.EMBED_PUBLIC_URL || `https://${PRODUCTION_HOST}`
+  process.env.PUBLIC_URL || `https://${PRODUCTION_HOST}`
 ).replace(/\/+$/, "");
 const DATA_URL = (
-  process.env.EMBED_DATA_URL || "https://static-oforms.onlyoffice.com/data"
+  process.env.DATA_URL || "https://static-oforms.onlyoffice.com/data"
 ).replace(/\/$/, "");
-const DATA_DIR = process.env.EMBED_DATA_DIR;
+const DATA_DIR = process.env.DATA_DIR;
 
 const m = await import(path.join(ROOT, "dist-ssr", "entry-server.js"));
 // The build's index.html is the template, and the en home page then overwrites it:

@@ -53,11 +53,11 @@ interface IEditorPageProps {
   locale: Locale;
 }
 
-const DOC_SERVICE_URL = (process.env.EMBED_DOCSERVICE_URL || "").replace(
+const DOC_SERVICE_URL = (process.env.DOCSERVICE_URL || "").replace(
   /\/$/,
   "",
 );
-const DOC_SERVICE_SECRET = process.env.EMBED_DOCSERVICE_SECRET || "";
+const DOC_SERVICE_SECRET = process.env.DOCSERVICE_SECRET || "";
 
 // The same checks the site's server made before it signed anything.
 const FILENAME = /^[a-zA-Z0-9._-]{1,300}$/;
@@ -133,7 +133,7 @@ const EditorPage = ({ filename, lang, locale }: IEditorPageProps) => {
     (async () => {
       if (!FILENAME.test(filename)) return setStatus("missing");
       if (!DOC_SERVICE_URL || !DOC_SERVICE_SECRET) {
-        throw new Error("EMBED_DOCSERVICE_URL or _SECRET is not configured");
+        throw new Error("DOCSERVICE_URL or _SECRET is not configured");
       }
       const template = (await loadCatalog(lang)).find(
         (item) => item.meta.slug === filename,
