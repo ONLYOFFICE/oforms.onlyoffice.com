@@ -11,6 +11,10 @@
   "Loading": "Cargando plantillas…",
   "LoadFailed": "No se han podido cargar las plantillas.",
   "Retry": "Reintentar",
+  "Download": "Descargar",
+  "TemplateNotFound": "No se ha encontrado esta plantilla.",
+  "AllTypes": "Todas",
+  "SeeAll": "Ver todas",
   "CategoryNames": {
     "contracts-legal": "Contratos y Legal",
     "events-holidays": "Eventos y Festividades",

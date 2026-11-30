@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.0.0
+
+### New Features
+
+- Replace the Next.js website with the static catalog app: every page is prerendered and rebuilt by the daily DocSpace sync
+- Keep the website's URLs, titles, descriptions, canonical links, hreflang and sitemap
+- Show six template columns at full width and a start page of rows per format
+- Open template pages in a new tab; fill PDF forms online with the editor config signed in the browser
+- Serve the API for Desktop 9.0–9.4 and DocSpace 4.0 from a small Node service; new templates reach them within 10 minutes of a sync
+
+### Removed
+
+- Country filter, sort control and per-tab counts
+
 ## 2.0.0
 
 ### New Features

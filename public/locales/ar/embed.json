@@ -11,6 +11,10 @@
   "Loading": "جارٍ تحميل القوالب…",
   "LoadFailed": "لم نتمكن من تحميل القوالب.",
   "Retry": "إعادة المحاولة",
+  "Download": "تنزيل",
+  "TemplateNotFound": "تعذّر العثور على هذا القالب.",
+  "AllTypes": "الكل",
+  "SeeAll": "عرض الكل",
   "CategoryNames": {
     "contracts-legal": "العقود والشؤون القانونية",
     "events-holidays": "المناسبات والأعياد",

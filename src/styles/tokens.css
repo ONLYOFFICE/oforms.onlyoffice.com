@@ -1,217 +1,268 @@
-/* prettier-ignore */
+/*
+ * Copyright (C) Ascensio System SIA, 2009-2026
+ *
+ * This program is a free software product. You can redistribute it and/or
+ * modify it under the terms of the GNU Affero General Public License (AGPL)
+ * version 3 as published by the Free Software Foundation, together with the
+ * additional terms provided in the LICENSE file.
+ *
+ * This program is distributed WITHOUT ANY WARRANTY; without even the implied
+ * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. For
+ * details, see the GNU AGPL at: https://www.gnu.org/licenses/agpl-3.0.html
+ *
+ * You can contact Ascensio System SIA by email at info@onlyoffice.com
+ * or by postal mail at 20A-6 Ernesta Birznieka-Upisha Street, Riga,
+ * LV-1050, Latvia, European Union.
+ *
+ * The interactive user interfaces in modified versions of the Program
+ * are required to display Appropriate Legal Notices in accordance with
+ * Section 5 of the GNU AGPL version 3.
+ *
+ * No trademark rights are granted under this License.
+ *
+ * All non-code elements of the Product, including illustrations,
+ * icon sets, and technical writing content, are licensed under the
+ * Creative Commons Attribution-ShareAlike 4.0 International License:
+ * https://creativecommons.org/licenses/by-sa/4.0/legalcode
+ *
+ * This license applies only to such non-code elements and does not
+ * modify or replace the licensing terms applicable to the Program's
+ * source code, which remains licensed under the GNU Affero General
+ * Public License v3.
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+/**
+ * Design tokens.
+ *
+ * Most tokens derive from an ONLYOFFICE Desktop palette name, so 18 properties
+ * restyle the whole app. Nothing sets those 18 today — theme.ts only switches
+ * the dark block below — so the fallback is what renders, and **every var()
+ * here must keep one**: an undefined custom property with no fallback drops its
+ * declaration silently.
+ *
+ * The mapping is many-to-one, so a name may only carry values that are one
+ * decision. A token can also be overridden by its own name.
+ */
 :root {
-  --primary-color: #494b5b;
-  --primary-background-color: #f9fbfe;
+  /* The page is framed, so the host font cannot be inherited — it is passed in
+     as a theme token like any other override. */
+  --font-family-base: "Segoe UI", Arial, Helvetica, "Helvetica Neue", sans-serif;
 
-  --cookie-banner-text-color: var(--primary-color);
-  --cookie-banner-link-color: #3541f5;
-  --cookie-banner-border-color: #e1e1f7;
-  --cookie-banner-background-color: #ffffff;
-  --cookie-banner-box-shadow-color: rgba(27, 68, 166, 0.1);
-  --cookie-settings-heading-color: #333333;
-  --cookie-settings-checkbox-heading-color: #21222b;
-  --cookie-settings-box-shadow-color: rgba(85, 85, 85, 0.15);
+  --main-background-color: var(--background-action-panel, #ffffff);
+  --main-count-color: var(--text-tertiary, #9092a6);
+  /* Shadows and the modal scrim read the same on any palette, so they carry no
+     desktop name and stay out of the payload. */
+  --main-header-shadow-color: rgba(0, 0, 0, 0.12);
 
-  --button-primary-color: #ffffff;
-  --button-primary-background-color: linear-gradient(360deg, #EB3300 0%, #FF5938 40%);
-  --button-primary-box-shadow-color: rgba(244, 89, 12, 0.4);
-  --button-primary-background-color-hover: linear-gradient(360deg, #F68C57 0%, #FF5938 100%);
-  --button-primary-box-shadow-color-hover: rgba(244, 89, 12, 0.5);
-  --button-primary-background-color-disabled: linear-gradient(360deg, rgba(235, 51, 0, 0.5) 0%, rgba(255, 89, 56, 0.5) 40%);
-  --button-primary-box-shadow-color-disabled: rgba(244, 89, 12, 0.5);
-  --button-secondary-dark-color: #ffffff;
-  --button-secondary-dark-background-color: #000122;
-  --button-secondary-dark-background-color-hover: #001BD2;
-  --button-secondary-dark-opacity-disabled: 0.5;
-  --button-secondary-light-color: #000122;
-  --button-secondary-light-background-color: #ffffff;
-  --button-secondary-light-background-color-hover: #CCDBFB;
-  --button-secondary-light-opacity-disabled: 0.5;
-  --button-tertiary-light-border-color: #3541f5;
-  --button-tertiary-light-border-color-hover: #4951F6;
-  --button-tertiary-light-color: #ffffff;
-  --button-tertiary-light-background-color-hover: rgba(53, 65, 245, 0.2);
-  --button-tertiary-light-opacity-disabled: 0.5;
-  --button-tertiary-dark-border-color: #3541f5;
-  --button-tertiary-dark-color: #000122;
-  --button-tertiary-dark-border-color-hover: #001bd2;
-  --button-tertiary-dark-background-color-hover: rgba(53, 65, 245, 0.07);
-  --button-tertiary-dark-opacity-disabled: 0.5;
+  --card-preview-wrapper-border-color: var(
+    --border-regular-control,
+    rgba(122, 125, 148, 0.4)
+  );
+  --card-preview-wrapper-background-color: var(
+    --background-normal-element-light,
+    #ffffff
+  );
+  --card-heading-color: var(--text-normal, #21222b);
 
-  --checkbox-border-color: #a6a8b8;
-  --checkbox-background-color: #f3f4f7;
-  --checkbox-label-color: #666666;
-  --checkbox-border-color-hover: #3541f5;
-  --checkbox-background-color-checked: #000122;
-  --checkbox-border-color-focus: #000122;
-  --checkbox-opacity-disabled: 0.4;
+  --filter-button-border-color: var(--border-regular-control, #e5e6ed);
+  --filter-button-border-color-hover: var(--border-control-focus, #c7c9d6);
+  --filter-button-background-color: var(
+    --background-normal-element,
+    #ffffff
+  );
+  --filter-button-color: var(--text-normal, #333333);
+  --filter-button-menu-background-color: var(
+    --background-action-panel,
+    #ffffff
+  );
+  --filter-button-menu-shadow-color: rgba(0, 0, 0, 0.12);
 
-  --heading-color: var(--primary-color);
+  --search-input-icon-color: var(--text-tertiary, #9092a6);
+  --search-input-cross-icon-color: var(--text-secondary, #7a7d94);
+  --search-input-border-color: var(--border-regular-control, #a6a8b8);
+  --search-input-border-color-hover: var(--border-control-focus, #3541f5);
+  --search-input-color: var(--text-normal, #494b5b);
+  --search-input-background-color: var(--background-normal-element, #ffffff);
+  --search-input-placeholder-color: var(--text-tertiary, #9092a6);
+  --search-input-with-value-border-color: var(--border-control-focus, #3541f5);
+  --search-input-with-value-background-color: var(
+    --background-normal-element,
+    #ffffff
+  );
 
-  --input-heading-color: #494b5b;
-  --input-heading-required-mark-color: #5c61f6;
-  --input-label-color: #a6a8b8;
-  --input-border-color: #a6a8b8;
-  --input-color: var(--primary-color);
-  --input-background-color: #ffffff;
-  --input-placeholder-color: #a6a8b8;
-  --input-placeholder-color-focus: #dcdde6;
-  --input-border-color-hover: #3541f5;
-  --input-border-color-focus: #3541f5;
-  --input-background-color-focus: #ffffff;
-  --input-opacity-disabled: 0.4;
-  --input-border-color-error: #DE3163;
-  --input-color-error: #E3537C;
-  --input-background-color-error: #FCEEF2;
+  --sidebar-clear-btn-border-color: var(--border-regular-control, #e1e1f7);
+  --sidebar-clear-btn-color: var(--text-secondary, #585a6d);
+  --sidebar-clear-btn-background-color: var(--background-normal, #e7e8ee);
+  --sidebar-clear-btn-background-color-hover: var(
+    --highlight-button-hover,
+    #dcdde6
+  );
 
-  --link-color-hover: #32118a;
+  --template-modal-wrapper-background-color: var(
+    --background-action-panel,
+    #ffffff
+  );
+  --template-modal-wrapper-border-color: var(--border-tabbar, #cbcbcb);
+  --template-modal-wrap-border-bottom-color: var(--border-divider, #e1e1e1);
+  --template-modal-heading-color: var(--text-normal, #383838);
+  --template-modal-text-color: var(--text-normal, #494b5b);
+  --template-modal-file-item-color: var(--text-secondary, #686868);
+  --template-modal-file-value-color: var(--text-normal, #383838);
+  --template-modal-btn-primary-color: var(--text-inverse, #ffffff);
+  --template-modal-btn-primary-background-color: var(
+    --background-primary-button,
+    #4a87e7
+  );
+  --template-modal-btn-primary-background-color-hover: var(
+    --highlight-primary-button-hover,
+    #437ad0
+  );
+  --template-modal-btn-primary-background-color-active: var(
+    --highlight-primary-button-pressed,
+    #3b6cb9
+  );
+  --template-modal-btn-secondary-border-color: var(
+    --border-regular-control,
+    #e7e8ee
+  );
+  --template-modal-btn-secondary-color: var(--text-normal, #21222b);
+  --template-modal-btn-secondary-background-color: transparent;
+  --template-modal-btn-secondary-background-color-hover: var(
+    --highlight-button-hover,
+    #f2f4f8
+  );
+  --template-modal-btn-secondary-background-color-active: var(
+    --highlight-button-pressed,
+    #e7e8ee
+  );
 
-  --modal-overlay-background-color: rgba(0, 0, 0, 0.3);
+  --search-result-no-results-found-text-color: var(--text-normal, #494b5b);
+  --search-result-no-results-found-subtext-color: var(--text-secondary, #666980);
 
-  --breadcrumbs-item-link-color: #585A6D;
-  --breadcrumbs-item-label-color: #21222B;
+  --pagination-color: var(--text-normal, #494b5b);
+  --pagination-border-color: var(--border-regular-control, #e5e6ed);
+  --pagination-background-color: var(--background-normal-element, #ffffff);
+  --pagination-background-color-hover: var(
+    --highlight-button-hover,
+    rgba(53, 65, 245, 0.07)
+  );
+  /* Not --background-primary-button: that name is the modal's blue Use button,
+     and the active page is a neutral inversion of the strip. */
+  --pagination-color-active: #ffffff;
+  --pagination-background-color-active: #000122;
+  --pagination-color-disabled: var(--text-tertiary, #c7c9d6);
 
-  --card-preview-wrapper-border-color: rgba(122, 125, 148, 0.4);
-  --card-preview-wrapper-background-color: #ffffff;
-  --card-format-color: #ffffff;
-  --card-format-docx-background-color: #305cc4;
-  --card-format-xlsx-background-color: #41b338;
-  --card-format-pptx-background-color: #ff6c00;
-  --card-format-pdf-background-color: #d10f33;
-  --card-docx-background-color-hover: #eaf1fe;
-  --card-xlsx-background-color-hover: rgba(196, 249, 232, 0.5);
-  --card-pptx-background-color-hover: rgba(255, 111, 61, 0.05);
-  --card-pdf-background-color-hover: rgba(249, 221, 229, 0.5);
-  --card-heading-color: #21222B;
-  --card-description-color: #9092A6;
+  --format-docx-color: #305cc4;
+  --format-xlsx-color: #41b338;
+  --format-pptx-color: #ff6c00;
+  --format-pdf-color: #d10f33;
 
-  --main-heading-color: #21222B;
-  --main-subheading-color: #666980;
-  --main-count-color: #9092a6;
-  --main-filters-button-icon-color: #666980;
-  --main-section-heading-color: #21222B;
-  --main-section-heading-link-color-hover: #32118A;
+  --type-tab-color: var(--text-secondary, #666980);
+  --type-tab-color-active: var(--text-normal, #21222b);
 
-  --search-input-icon-color: #9092a6;
-  --search-input-cross-icon-color: #7A7D94;
-  --search-input-border-color: #A6A8B8;
-  --search-input-color: #494B5B;
-  --search-input-background-color: #FFFFFF;
-  --search-input-placeholder-color: #9092a6;
-  --search-input-border-color-hover: #3541F5;
-  --search-input-with-value-border-color: #3541f5;
-  --search-input-with-value-background-color: #ffffff;
-  --search-input-excerpt-color: #3541f5;
-  --search-input-results-border-color: #3541F5;
-  --search-input-results-background-color: #FFFFFF;
-  --search-input-results-box-shadow-color: #cfdbf4;
-  --search-input-results-label-color: #808080;
-  --search-input-results-item-color: #21222b;
-  --search-input-results-item-color-hover: #001BD2;
-  --search-input-results-item-background-color-hover: rgba(174, 197, 247, 0.25);
-  --search-results-btn-cross-icon-color: #444444;
+  --filter-button-color-disabled: var(--text-tertiary, #c7c9d6);
+  --filter-button-option-color: var(--text-normal, #494b5b);
+  --filter-button-background-color-hover: var(
+    --highlight-button-hover,
+    rgba(53, 65, 245, 0.07)
+  );
+  --filter-button-background-color-selected: var(
+    --highlight-button-pressed,
+    rgba(53, 65, 245, 0.07)
+  );
+  --filter-button-border-color-selected: var(--border-control-focus, #d4d4ff);
+  --filter-button-color-selected: var(--text-link, #001bd2);
 
-  --sort-selector-label-color: #9092a6;
-  --sort-selector-button-color: #21222b;
-  --sort-selector-chevron-down-icon-color: #666980;
-  --sort-selector-dropdown-border-color: #CCDBFB;
-  --sort-selector-dropdown-background-color: #ffffff;
-  --sort-selector-dropdown-box-shadow-color: rgba(27, 68, 166, 0.1);
-  --sort-selector-option-color: #9092a6;
-  --sort-selector-option-background-color-hover: rgba(174, 197, 247, 0.25);
-  --sort-selector-option-color-active: #3541F5;
-  --sort-selector-option-background-color-active: rgba(174, 197, 247, 0.25);
-
-  --skeleton-background-color: #e7e8ee;
-  --skeleton-shimmer-color: rgba(255, 255, 255, 0.6);
-
-  --sidebar-mobile-background-color: #ffffff;
-  --sidebar-scrollbar-track-background-color: #E2E2E2;
-  --sidebar-scrollbar-thumb-background-color: #aaaaaa;
-  --sidebar-clear-btn-border-color: #B9CEF9;
-  --sidebar-clear-btn-color: #585A6D;
-  --sidebar-clear-btn-background-color: rgba(255, 255, 255, 0.9);
-  --sidebar-clear-btn-border-color-hover: #CCDBFB;
-  --sidebar-clear-btn-box-shadow-color-hover: 0 4px 10px 0 rgba(196, 194, 240, 0.3);
-  --sidebar-clear-btn-border-color-focus: #5C86E9;
-  --sidebar-item-border-color: rgba(53, 65, 245, 0.07);
-  --sidebar-item-header-heading-color: var(--primary-color);
-  --sidebar-item-header-heading-sub-color: #585a6d;
-  --sidebar-item-header-count-color: #ffffff;
-  --sidebar-item-header-count-background-color: #000122;
-  --sidebar-item-text-color: #9092a6;
-  --sidebar-item-chevron-down-icon-color: #A6A8B8;
-
-  --switch-text-color: #7a7d94;
-  --switch-background-color-hover: rgba(53, 65, 245, 0.07);
-  --switch-box-shadow-color-hover: #8183F7;
-  --switch-color-checked: #001BD2;
-  --switch-background-color-checked: rgba(53, 65, 245, 0.07);
-
-  --badge-wrapper-border-color: #d4d4ff;
-  --badge-wrapper-background-color-hover: rgba(53, 65, 245, 0.07);
-  --badge-wrapper-box-shadow-color-hover: #8183F7;
-  --badge-wrapper-background-color-checked: rgba(53, 65, 245, 0.07);
-  --badge-label-color: var(--primary-color);
-  --badge-label-color-checked: #001BD2;
-  --badge-count-color: #9092a6;
-  --badge-count-color-checked: #5C61F6;
-
-  --search-result-heading-color: #000122;
-  --search-result-border-color: #ccdbfb;
-  --search-result-no-results-found-background-color: rgba(255, 255, 255, 0.9);
-  --search-result-no-results-found-text-color: #494B5B;
-  --search-result-no-results-found-subtext-color: #666980;
-  --search-result-suggestions-heading-color: #21222B;
-  --search-result-suggestions-card-text-color: #7A7D94;
-
-  --error-label-color: rgba(174, 197, 247, 0.4);
-  --error-heading-color: #21222B;
-  --error-text-color: #494B5B;
-  --error-subtext-color: #9092A6;
-
+  /* The template page: standalone only, where no host sets a palette and the theme
+     is never dark, so these are the website's values with no desktop name. */
+  --form-page-background-color: #f9fbfe;
+  --form-text-color: #494b5b;
+  --form-accent-color: #3541f5;
+  --form-breadcrumbs-link-color: #585a6d;
+  --form-breadcrumbs-link-color-active: #0017c0;
+  --form-breadcrumbs-label-color: #21222b;
   --form-hero-label-border-color: #75c9c4;
   --form-hero-label-color: #317773;
   --form-hero-label-background-color: #e6faf9;
   --form-hero-label-applications-border-color: rgba(68, 105, 149, 0.5);
   --form-hero-label-applications-color: #446995;
   --form-hero-label-applications-background-color: #edf5ff;
-  --form-hero-description-color: #494B5B;
   --form-hero-info-border-color: #e1e1f7;
   --form-hero-info-label-color: #9092a6;
-  --form-hero-info-value-color: #494B5B;
-  --form-hero-link-color: #3541f5;
+  --form-hero-tooltip-icon-color: #9092a6;
+  --form-hero-tooltip-icon-color-hover: #666666;
+  --form-hero-tooltip-color: #ffffff;
+  --form-hero-tooltip-background-color: rgba(0, 0, 0, 0.6);
+  --form-hero-share-button-background-color: #e7e8ee;
+  --form-hero-share-button-background-color-hover: #dcdde6;
+  --form-hero-share-button-background-color-copied: rgba(137, 243, 210, 0.5);
+  --form-hero-share-copied-color: #0b6e4f;
+  --form-hero-share-copied-background-color: #c4f9e8;
   --form-hero-slider-item-border-color: #f3f3f7;
   --form-hero-slider-item-background-color: #ffffff;
-  --form-hero-slider-item-box-shadow-color:  rgba(27, 68, 166, 0.1);
-  --form-hero-slider-button-opacity-disabled: 0.4;
-  --form-hero-download-modal-background-color: #ffffff;
-  --form-hero-download-modal-box-shadow-color: rgba(27, 68, 166, 0.15);
-  --form-hero-download-modal-heading-color: #21222b;
-  --form-hero-download-modal-text-color: var(--primary-color);
-  --form-hero-download-as-heading-color: #494B5B;
-  --form-hero-download-as-link-color: #3541f5;
-  --form-hero-download-as-item-tooltip-icon-color: #9092A6;
-  --form-hero-download-as-item-tooltip-icon-color-hover: #666666;
-  --form-hero-download-as-item-tooltip-text-color: #ffffff;
-  --form-hero-download-as-item-tooltip-text-background-color: rgba(0, 0, 0, 0.6);
-  --form-hero-share-heading-color: #9092a6;
-  --form-hero-share-button-background-color: #E7E8EE;
-  --form-hero-share-button-background-color-hover: #DCDDE6;
-  --form-slider-section-heading-color: #21222B;
-  --form-slider-section-button-opacity-disabled: 0.4;
+  --form-hero-slider-item-box-shadow-color: rgba(27, 68, 166, 0.1);
+  --form-hero-slider-button-color: #666980;
+  --form-modal-overlay-color: rgba(0, 0, 0, 0.3);
+  --form-modal-background-color: #ffffff;
+  --form-modal-box-shadow-color: rgba(27, 68, 166, 0.15);
+  --form-modal-heading-color: #21222b;
   --form-how-to-create-border-color: #e1e1f7;
   --form-how-to-create-background-color: #ffffff;
-  --form-how-to-create-heading-accent-color: #3541f5;
-  --form-how-to-create-list-color: var(--primary-color);
-  --form-how-to-create-list-count-color: #21222B;
-  --form-build-your-own-forms-section-background-color: #000122;
-  --form-build-your-own-forms-border-color: rgba(156, 153, 231, 0.3);
-  --form-build-your-own-forms-background-color: rgba(156, 153, 231, 0.1);
-  --form-build-your-own-forms-heading-color: #E7E8EE;
-  --form-build-your-own-forms-text-color: #BCBECA;
-  --form-build-your-own-forms-link-color: #ffffff;
-  --form-explore-other-template-item-border-color: #d4d4ff;
-  --form-explore-other-template-item-color: var(--primary-color);
-  --form-explore-other-template-item-background-color: rgba(255, 255, 255, 0.9);
+  --form-how-to-create-list-count-color: #21222b;
+  --form-explore-item-border-color: #d4d4ff;
+  --form-explore-item-background-color-hover: rgba(255, 255, 255, 0.9);
+  --form-build-section-background-color: #000122;
+  --form-build-border-color: rgba(156, 153, 231, 0.3);
+  --form-build-background-color: rgba(156, 153, 231, 0.1);
+  --form-build-heading-color: #e7e8ee;
+  --form-build-text-color: #bcbeca;
+  --form-build-link-color: #ffffff;
+  --form-button-dark-color: #000122;
+  --form-button-dark-color-hover: #001bd2;
+  --form-button-light-color: #ffffff;
+  --form-button-light-background-color-hover: #ccdbfb;
+  --form-button-tertiary-border-color: #3541f5;
+  --form-button-tertiary-dark-background-color-hover: rgba(53, 65, 245, 0.07);
+  --form-button-tertiary-light-border-color-hover: #4951f6;
+  --form-button-tertiary-light-background-color-hover: rgba(53, 65, 245, 0.2);
+}
+
+/* Desktop's theme-night. */
+:root[data-theme="dark"] {
+  --text-normal: #f3f3f3;
+  --text-secondary: #cbcbcb;
+  --text-tertiary: #b2b2b2;
+  --text-link: #aecbff;
+  --text-inverse: #ffffff;
+
+  --background-normal: #222222;
+  --background-normal-element: #4b4b4b;
+  --background-normal-element-light: #4b4b4b;
+  --background-action-panel: #404040;
+  --background-primary-button: #4e8afb;
+
+  --border-regular-control: #686868;
+  --border-control-focus: #4e8afb;
+  --border-divider: #505050;
+  --border-tabbar: #2a2a2a;
+
+  --highlight-button-hover: rgba(255, 255, 255, 0.12);
+  --highlight-button-pressed: rgba(255, 255, 255, 0.2);
+  --highlight-primary-button-hover: #306ad9;
+  --highlight-primary-button-pressed: #1b55c1;
+
+  --main-header-shadow-color: rgba(0, 0, 0, 0.5);
+  --filter-button-menu-shadow-color: rgba(0, 0, 0, 0.5);
+  --template-modal-wrapper-border-color: #505050;
+
+  /* The tab underline is the only mark on the selected tab. On white these two
+     are 6.1:1 and 5.5:1; on #404040 these are 3.0 and 3.1, unchanged 1.7 and
+     1.9. */
+  --format-docx-color: #5b86e5;
+  --format-pdf-color: #f0546f;
+
+  --pagination-background-color-active: #dddddd;
+  --pagination-color-active: #333333;
 }

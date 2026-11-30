@@ -11,6 +11,10 @@
   "Loading": "テンプレートを読み込んでいます…",
   "LoadFailed": "テンプレートを読み込めませんでした。",
   "Retry": "再試行",
+  "Download": "ダウンロード",
+  "TemplateNotFound": "このテンプレートは見つかりませんでした。",
+  "AllTypes": "すべて",
+  "SeeAll": "すべて表示",
   "CategoryNames": {
     "contracts-legal": "契約・法務",
     "events-holidays": "イベント・祝日",

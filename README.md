@@ -9,16 +9,206 @@ ONLYOFFICE Templates is a free collection of ready-made document templates and f
 The [templates.onlyoffice.com](https://templates.onlyoffice.com) website hosts the template catalogue, including:
 
 - Thousands of templates for documents, spreadsheets, presentations, and PDF forms
-- Browsing by category, purpose, country, and file type
-- Search across the whole library with instant suggestions
-- Template pages with previews, descriptions, and downloads in several formats
+- Browsing by category, purpose, and file type
+- Search across the whole library
+- Template pages with previews, descriptions, and downloads
 
 ## Key Features
 
 - Four template types — DOCX, XLSX, PPTX, and fillable PDF forms
 - Nine languages — English, French, German, Spanish, Portuguese, Italian, Japanese, Chinese, and Arabic, each with its own template set
-- Faceted browsing — filter by country, type, purpose, and category, with sorting
+- Browsing by type, purpose, and category
 - Fill out online — open any PDF form directly in ONLYOFFICE editors
+- The same catalog runs inside ONLYOFFICE Desktop's start page
+
+## How it is built
+
+One static app (Vite + React 19 + TypeScript) serves templates.onlyoffice.com, opened
+directly, and the catalog that ONLYOFFICE Desktop's start page loads in an iframe, so
+it ships without a desktop release. Every page is prerendered at build time, and the
+daily DocSpace sync rebuilds them all. A small Node service (`server/`) answers the
+API that installed Desktop and DocSpace versions and Document Server still call.
+`public/` holds the strings, images and fonts. It replaced a Next.js site.
+
+## Develop
+
+```bash
+npm install
+npm run dev      # http://localhost:5173/ar  — 0.16 MB vs 1.6 MB for en, and RTL
+npm run build
+```
+
+## Query parameters
+
+| Param | Meaning |
+|---|---|
+| `q` | search term (substring on the template name), set by the host |
+| `type` | one of `docx,xlsx,pptx,pdf` — defaults to `docx`; opened directly, to the start page |
+| `purpose` | one of `business`, `personal` — omitted is both |
+| `category` | one category slug, e.g. `contracts-legal` |
+| `page` | 1-based page index |
+| `locale` | page language: `ar de en es fr it ja pt zh` |
+| `lang` | catalog language, same values — omitted follows `locale` |
+
+Opened directly, the page uses the website's paths instead (`src/route.ts`):
+
+| Path | Page |
+|---|---|
+| `/`, `/<locale>` | the catalog in that language (`en` has no prefix) |
+| `/<category>`, `/<locale>/<category>` | the catalog with that category picked |
+| `/<slug>`, `/<locale>/<slug>` | a template's page; the prefix is the template's language, and `?lang=` the page's when it differs |
+
+There, the path wins over `?locale=` and `?category=`, which old links still carry,
+and the first filter change moves them into the path.
+
+The grid shows **one file type at a time** — no template exists in two formats,
+so the tabs partition the catalog rather than filter it. `?type=` pins the
+opening tab.
+
+An unknown `type` falls back to `docx` (opened directly, to the start page), an unknown `purpose` to both.
+
+Search is scoped to the active tab, and switching tab keeps the term.
+
+The page's language and the catalog's are separate. `locale` (UI strings,
+direction, dates) resolves `?locale=` → `RendererProcessVariable.lang` → `en`
+and is never stored. The Language button picks `lang` — which catalog loads, so
+only template names and descriptions — and resolves `?lang=` →
+`localStorage.lang` → `locale`. Storage being blocked costs the memory, nothing
+else.
+
+The host drives the page language with `?locale=` or a `locale` message, and can
+pin the catalog with `?lang=`. None of these is stored.
+
+There is no sort control and no `?sort=` — the grid is always newest first.
+
+Desktop's light/dark comes from `RendererProcessVariable.theme.type`, read in
+`index.html` before the first paint; a live switch arrives as a `theme` message.
+Colours are CSS custom properties — see `src/styles/tokens.css`.
+
+## Opened directly
+
+Top-level and outside Desktop (`index.html` sets `data-standalone`), the page
+adds the website's announce line, header and footer —
+`OOAdventAnnounce`/`OOHeader`/`OOFooter` from
+`onlyoffice-react-ui-kit`, with `next/link` and `next/router` aliased to stand-ins
+in `src/site/` — and the whole document scrolls. They load as a separate chunk,
+so a framed page never fetches them. Their links point at `EMBED_SITE_URL`
+(default `https://www.onlyoffice.com`).
+
+`/editor?lang=<ui>&formlang=<template's language>&filename=<slug>` fills a template
+online, as the website's "Fill out" did. The page signs the Document Server config
+itself (HS256 via Web Crypto), so it needs `EMBED_DOCSERVICE_URL` and
+`EMBED_DOCSERVICE_SECRET` at build time. **The secret ends up in the public
+bundle**: it must be a Document Server's that serves only these templates. Without
+the two settings the page says the template could not be loaded.
+
+## Host bridge
+
+Cross-origin (host `file://`, page `https://`), so the page cannot reach
+anything of the host's — `window.parent.…`, its DOM, its custom properties.
+Its own globals are another matter: Desktop injects `AscDesktopEditor` into this
+frame, so `openTemplate` is called natively and the message is only the
+fallback. `desktopVars.ts` is the one file that touches it.
+
+- **page → host:** `{type:"ready"}`, `{type:"openTemplate", file, template}`
+- **host → page:** `{type:"theme", value:"light"|"dark"}`, `{type:"locale", value}`
+
+Inbound origins are checked against `EMBED_HOST_ORIGINS` (default
+`null,file://` — a `file://` host reports origin `"null"`).
+
+> Desktop grants this frame all 197 native methods, which it arguably should
+> not. `openTemplate` is the only one used, and it stays behind the boolean in
+> `desktopVars.ts` so nothing else can come to depend on it.
+
+## Data
+
+The catalogs live outside the deploy, in the bucket the DocSpace sync writes:
+`data/<locale>.json`, one record per template file:
+`{path, id, version, updated, size, pages, meta}`, with `meta` holding the
+catalog properties (`slug`, `category`, `card-title`, `description`, `added`).
+The file is `files/<path>`, its card `images/<path without ext>.card.webp`.
+At runtime one locale is fetched from `EMBED_DATA_URL` (default
+`https://static-oforms.onlyoffice.com/data`) as `<locale>.json?v=<stamp>` and
+converted to templates in `src/data.ts`. All of it is immutable: files and images
+carry their DocSpace `?v=<version>`, the catalogs the `embed-data-version` meta tag
+in `index.html`, so no request is needed to learn it. The deploy stamps the
+newest catalog's upload time (`EMBED_DATA_TIME`), and each sync rewrites that
+tag in the deployed `index.html`; a local build stamps its own time.
+
+## API service
+
+`server/` is the API that outlived the Next site: what installed clients and Document
+Server call. Plain `node:http`, one bundled file (`npm run build:server` →
+`dist-server/index.js` built by esbuild, ~47 KB, no dependencies; `npm run server` runs it).
+
+| Route | Caller |
+|---|---|
+| `/dashboard/api/oforms` | Desktop 9.0–9.4 (Strapi v4 shape) |
+| `/dashboard/v2/api/*`, `/api/strapi/*` | DocSpace 4.0 (Strapi v5 shape) |
+| `/api/forms` | the website's catalog view |
+| `/api/upload` | DocSpace "Submit to gallery" |
+| `/api/editor-callback` | Document Server, after a fill-only session |
+
+The handlers are the Next site's (`src/pages/api`), moved here unchanged when it was
+retired; `server/http.ts` gives them the request and response they were written
+for, so the answers match the Next site's byte for byte. The catalogs are re-read
+every 10 minutes. Env: `PORT` (30000), `EMBED_TEMPLATES_URL` (the bucket; default
+`https://static-oforms.onlyoffice.com`), `EMBED_PUBLIC_URL` (for the upload
+answer), read from `server/.env` when present.
+
+Deployed by Jenkins (`.jenkins/`) as the Next site was: `npm ci && npm run
+build:server` builds it and `npm run server` runs it on port 30000 in
+`node:24-alpine`.
+
+## Deploy
+
+S3 behind CloudFront is production, Cloudflare Pages is for testing.
+
+`npm run prerender` builds the app (`vite build`), its server bundle
+(`vite build --ssr`) and then writes every standalone page into `dist/` with
+`scripts/prerender.mjs`: the catalog home and category pages, one page per
+template, form-submit, the editor shell, `404.html`, `sitemap.xml` and `robots.txt`,
+each with the website's title, description, canonical and hreflang. ~3,500 pages in
+~40 s. Env: `EMBED_DATA_URL` (catalogs), `EMBED_PUBLIC_URL` (the site's origin for
+canonicals and the sitemap; only `templates.onlyoffice.com` gets an indexable
+`robots.txt`), `EMBED_DATA_DIR` (read catalogs from disk, for tests).
+
+- **Production**: `.github/workflows/deploy-embed.yml`, by hand. Prerender, then
+  `scripts/publish.sh`: assets immutable and never deleted on upload (pages cached
+  at the edge or open in a tab still need their bundle; older than 30 days are
+  pruned), pages `max-age=0, must-revalidate, s-maxage=31536000`, pages of removed
+  templates deleted, CloudFront invalidated (`/*`).
+- **Templates**: `.github/workflows/sync-docspace.yml`: the DocSpace room to
+  `files/`, `images/` and `data/` in the bucket, then the same prerender and publish,
+  since every page carries catalog data. Daily from `master`, or by hand (a dry run
+  by default).
+- **CloudFront, once**: attach `cloudfront/viewer-request.js` as a viewer-request
+  function on the default behavior (it maps `/x` to `/x/index.html`, removes trailing
+  slashes, and redirects the website's old paths), route `/api/*` and `/dashboard/*`
+  to the API service, and set a custom error
+  response for 403 and 404 that serves `/404.html` with status 404.
+- Workflow settings: `EMBED_DOCSERVICE_URL` (variable) and `EMBED_DOCSERVICE_SECRET`
+  (secret, though it ends up in the bundle; see "Opened directly").
+
+### Cloudflare Pages
+
+Direct upload with wrangler, same as `onlyoffice.github.io`. The Pages project
+does **not** need to be connected to a git repo.
+
+Ad hoc, from a local build:
+
+```bash
+EMBED_PUBLIC_URL=https://<branch>.<project>.pages.dev npm run prerender
+npx wrangler pages deploy dist --project-name=<project>
+```
+
+In CI: `.github/workflows/deploy-embed-cloudflare.yml`, by hand. Needs the secrets
+`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_PROJECT_NAME`.
+Non-production branches land as preview deployments with their own URLs.
+
+`static/_headers` is copied into the output: hashed assets cached forever, pages
+revalidated so a deploy takes effect immediately. Pages serves `<path>/index.html`
+at `<path>/` (with a trailing slash), unlike CloudFront; fine for testing.
 
 ## Licensing
 

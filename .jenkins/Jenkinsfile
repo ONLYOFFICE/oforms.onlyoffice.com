@@ -105,14 +105,9 @@ pipeline {
             sed -i "s^var_app_name^$deploy_app_name^" .jenkins/build.sh
             cp .jenkins/build.sh ".jenkins/${deploy_app_name}_build.sh"
 
-            sed -i "s^config_docEditorUrl^$NEXT_PUBLIC_EDITOR_API_URL^" src/config/config.json
-
-            sed -i "s^var_next_public_site_url^$site_url^" .env.local
-            sed -i "s^var_next_public_static_url^$public_static_url^" .env.local
-            sed -i "s^var_files_docservice_secret^$NEXT_PUBLIC_FILES_DOCSERVICE_SECRET^" .env.local
-            sed -i "s^var_revalidate_authorization_token^$REVALIDATE_AUTHORIZATION_TOKEN^" .env.local
-
-            sed -i "s^var_next_public_main_site_base_domain^$next_public_main_site_base_domain^" .env.local
+            # Jenkins deploys the API service (server/), which reads this at start; the
+            # pages are static files deployed by .github/workflows/deploy-embed.yml.
+            printf 'EMBED_PUBLIC_URL=%s\n' "$site_url" > server/.env
             
             tar -czpf ".jenkins/${deploy_app_name}.tar.gz" \
               --exclude ".git" \

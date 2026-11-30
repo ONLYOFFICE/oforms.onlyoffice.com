@@ -1,0 +1,702 @@
+/*
+ * Copyright (C) Ascensio System SIA, 2009-2026
+ *
+ * This program is a free software product. You can redistribute it and/or
+ * modify it under the terms of the GNU Affero General Public License (AGPL)
+ * version 3 as published by the Free Software Foundation, together with the
+ * additional terms provided in the LICENSE file.
+ *
+ * This program is distributed WITHOUT ANY WARRANTY; without even the implied
+ * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. For
+ * details, see the GNU AGPL at: https://www.gnu.org/licenses/agpl-3.0.html
+ *
+ * You can contact Ascensio System SIA by email at info@onlyoffice.com
+ * or by postal mail at 20A-6 Ernesta Birznieka-Upisha Street, Riga,
+ * LV-1050, Latvia, European Union.
+ *
+ * The interactive user interfaces in modified versions of the Program
+ * are required to display Appropriate Legal Notices in accordance with
+ * Section 5 of the GNU AGPL version 3.
+ *
+ * No trademark rights are granted under this License.
+ *
+ * All non-code elements of the Product, including illustrations,
+ * icon sets, and technical writing content, are licensed under the
+ * Creative Commons Attribution-ShareAlike 4.0 International License:
+ * https://creativecommons.org/licenses/by-sa/4.0/legalcode
+ *
+ * This license applies only to such non-code elements and does not
+ * modify or replace the licensing terms applicable to the Program's
+ * source code, which remains licensed under the GNU Affero General
+ * Public License v3.
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@use "./media" as *;
+
+// The website's template page (src/components/templates/Form), at its breakpoints.
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 48px;
+  padding-top: 48px;
+  font-size: 16px;
+  color: var(--form-text-color);
+  background-color: var(--form-page-background-color);
+
+  @include below($mobile) {
+    row-gap: 28px;
+    padding-top: 28px;
+  }
+}
+
+.container {
+  width: 100%;
+  max-width: 1452px;
+  margin-inline: auto;
+  padding-inline: 50px;
+
+  @include below($tablet) {
+    padding-inline: 40px;
+  }
+
+  @include below($mobile) {
+    padding-inline: 16px;
+  }
+}
+
+.back {
+  display: inline-block;
+  margin-block-end: 24px;
+  color: var(--form-breadcrumbs-link-color);
+
+  &:hover {
+    color: var(--form-accent-color);
+  }
+}
+
+.notice {
+  padding-block-end: 64px;
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  margin-block-end: -12px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--form-breadcrumbs-label-color);
+
+  > li {
+    margin-block-end: 12px;
+
+    &:not(:last-child) {
+      position: relative;
+      padding-inline-end: 23px;
+
+      &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        inset-inline-end: 10px;
+        width: 4px;
+        height: 7px;
+        background: url("@public/images/widgets/breadcrumbs/chevron-right.svg")
+          no-repeat center / contain;
+        transform: translateY(-50%);
+      }
+    }
+  }
+
+  @include below($tablet) {
+    line-height: 22px;
+  }
+
+  @include below($mobile) {
+    margin-block-end: -8px;
+    font-size: 14px;
+
+    > li {
+      margin-block-end: 8px;
+    }
+  }
+}
+
+:global([dir="rtl"]) .breadcrumbs > li::after {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.breadcrumbs-link {
+  color: var(--form-breadcrumbs-link-color);
+  transition: color 0.2s;
+
+  &:hover {
+    color: var(--form-accent-color);
+  }
+
+  &:active {
+    color: var(--form-breadcrumbs-link-color-active);
+  }
+}
+
+// The kit's Button, size 1, and size 3 with `.button-small`.
+.button {
+  display: inline-flex;
+  // Explicit: Desktop's Chromium 109 puts `align-items: flex-start` on button.
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 12px;
+  padding: 15px 22px;
+  min-height: 56px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+
+  @include below($tablet) {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  @include below($mobile) {
+    border-radius: 10px;
+    padding: 12px 24px;
+    min-height: 48px;
+    width: 100%;
+    font-size: 14px;
+    line-height: 22px;
+  }
+}
+
+.button-small {
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-height: 40px;
+  font-size: 14px;
+  line-height: 20px;
+
+  @include below($mobile) {
+    padding: 9px 12px;
+    width: auto;
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+
+.button-dark {
+  color: var(--form-button-light-color);
+  background-color: var(--form-button-dark-color);
+
+  &:hover {
+    background-color: var(--form-button-dark-color-hover);
+  }
+}
+
+.button-outline {
+  border: 2px solid var(--form-button-tertiary-border-color);
+  color: var(--form-button-dark-color);
+  background-color: transparent;
+
+  &:hover {
+    border-color: var(--form-button-dark-color-hover);
+    background-color: var(--form-button-tertiary-dark-background-color-hover);
+  }
+}
+
+.button-light {
+  color: var(--form-button-dark-color);
+  background-color: var(--form-button-light-color);
+
+  &:hover {
+    background-color: var(--form-button-light-background-color-hover);
+  }
+}
+
+.button-outline-light {
+  border: 2px solid var(--form-button-tertiary-border-color);
+  color: var(--form-button-light-color);
+  background-color: transparent;
+
+  &:hover {
+    border-color: var(--form-button-tertiary-light-border-color-hover);
+    background-color: var(--form-button-tertiary-light-background-color-hover);
+  }
+}
+
+.section {
+  padding-block: 32px;
+
+  @include below($mobile) {
+    padding-block: 34px;
+  }
+}
+
+.section-heading {
+  margin-block-end: 40px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+
+  @include below($tablet) {
+    margin-block-end: 36px;
+    line-height: 30px;
+  }
+
+  @include below($mobile) {
+    margin-block-end: 28px;
+    font-size: 18px;
+    line-height: 26px;
+  }
+}
+
+// How to create
+
+.how-to-create {
+  border: 1px solid var(--form-how-to-create-border-color);
+  border-radius: 8px;
+  padding-block: 43px;
+  padding-inline: 130px 43px;
+  background-color: var(--form-how-to-create-background-color);
+
+  @include below($tablet) {
+    padding-block: 35px;
+    padding-inline: 116px 35px;
+  }
+
+  @include below($mobile) {
+    padding: 89px 21px 21px;
+    margin-block-end: 34px;
+  }
+}
+
+.how-to-create-heading {
+  position: relative;
+  margin-block-end: 32px;
+  padding-block: 8px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline-start: -86px;
+    width: 48px;
+    height: 48px;
+    background: url("@public/images/templates/form/how-to-create/pencil.svg")
+      no-repeat center / contain;
+
+    @include below($tablet) {
+      inset-inline-start: -80px;
+    }
+
+    @include below($mobile) {
+      top: -68px;
+      inset-inline-start: 0;
+    }
+  }
+
+  span {
+    color: var(--form-accent-color);
+  }
+
+  @include below($tablet) {
+    padding-block: 0;
+  }
+
+  @include below($mobile) {
+    margin-block-end: 20px;
+  }
+}
+
+.how-to-create-list {
+  margin-block-end: 32px;
+  font-size: 16px;
+  line-height: 24px;
+  counter-reset: step;
+
+  li {
+    position: relative;
+    counter-increment: step;
+    padding-block: 8px;
+    padding-inline-start: 21px;
+
+    &::before {
+      content: counter(step) ". ";
+      position: absolute;
+      top: 7px;
+      inset-inline-start: 0;
+      min-width: 15px;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 24px;
+      color: var(--form-how-to-create-list-count-color);
+
+      @include below($tablet) {
+        top: 0;
+      }
+
+      @include below($mobile) {
+        font-size: 16px;
+        line-height: 20px;
+      }
+    }
+
+    &:not(:last-child) {
+      margin-block-end: 8px;
+
+      @include below($tablet) {
+        margin-block-end: 6px;
+      }
+
+      @include below($mobile) {
+        margin-block-end: 4px;
+      }
+    }
+
+    @include below($tablet) {
+      padding-block: 1px;
+      padding-inline-start: 23px;
+    }
+
+    @include below($mobile) {
+      padding-block: 0;
+      padding-inline-start: 19px;
+    }
+  }
+
+  @include below($tablet) {
+    line-height: 22px;
+  }
+
+  @include below($mobile) {
+    margin-block-end: 20px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+
+.how-to-create-button {
+  min-width: 145px;
+}
+
+// Recently viewed: four cards a view, three under 1024, a swiped row under 768.
+
+.recent-slider {
+  position: relative;
+}
+
+.recent-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * 72px) / 4);
+  column-gap: 72px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @include below($tablet) {
+    grid-auto-columns: calc((100% - 2 * 32px) / 3);
+    column-gap: 32px;
+  }
+
+  @include below($tablet-s) {
+    grid-auto-columns: 284px;
+    column-gap: 40px;
+    margin-inline: -40px;
+    padding-inline: 40px;
+    scroll-padding-inline: 40px;
+  }
+
+  @include below($mobile) {
+    column-gap: 16px;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+  }
+}
+
+.recent-card {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.strip-button {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  padding: 0;
+  width: 48px;
+  height: 48px;
+  color: var(--form-hero-slider-button-color);
+  background-color: transparent;
+  transform: translateY(-50%);
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  @include below($tablet-s) {
+    display: none;
+  }
+}
+
+.strip-prev {
+  inset-inline-start: -60px;
+
+  svg {
+    transform: rotate(180deg);
+  }
+
+  @include below($desktop) {
+    inset-inline-start: -50px;
+  }
+
+  @include below($tablet) {
+    inset-inline-start: -40px;
+  }
+}
+
+.strip-next {
+  inset-inline-end: -60px;
+
+  @include below($desktop) {
+    inset-inline-end: -50px;
+  }
+
+  @include below($tablet) {
+    inset-inline-end: -40px;
+  }
+}
+
+:global([dir="rtl"]) {
+  .strip-prev svg {
+    transform: none;
+  }
+
+  .strip-next svg {
+    transform: rotate(180deg);
+  }
+}
+
+// Explore other templates
+
+.explore {
+  @include below($mobile) {
+    padding-block-end: 10px;
+  }
+}
+
+.explore-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 56px;
+
+  @include below($tablet) {
+    gap: 16px;
+  }
+
+  @include below($tablet-s) {
+    display: flex;
+    margin-inline: -40px;
+    padding-inline: 40px;
+    overflow-x: auto;
+
+    > li {
+      flex: 0 0 auto;
+      min-width: 170px;
+    }
+  }
+
+  @include below($mobile) {
+    gap: 20px;
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+}
+
+.explore-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--form-explore-item-border-color);
+  border-radius: 9px;
+  padding: 40px 24px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+  text-align: center;
+  transition: background-color 0.2s;
+
+  &::before {
+    content: "";
+    margin-block-end: 24px;
+    width: 64px;
+    height: 64px;
+    background: no-repeat center / contain;
+  }
+
+  &:hover {
+    background-color: var(--form-explore-item-background-color-hover);
+  }
+
+  @include below($tablet) {
+    padding: 40px 16px;
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  @include below($mobile) {
+    font-size: 14px;
+  }
+}
+
+.explore-pdf::before {
+  background-image: url("@public/images/templates/form/explore-other-template/pdf.svg");
+}
+
+.explore-docx::before {
+  background-image: url("@public/images/templates/form/explore-other-template/docs.svg");
+}
+
+.explore-xlsx::before {
+  background-image: url("@public/images/templates/form/explore-other-template/sheet.svg");
+}
+
+.explore-pptx::before {
+  background-image: url("@public/images/templates/form/explore-other-template/slides.svg");
+}
+
+// Popular categories
+
+.popular {
+  @include below($mobile) {
+    padding-block: 10px 20px;
+  }
+}
+
+.popular-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  @include below($tablet) {
+    gap: 12px;
+  }
+
+  @include below($mobile) {
+    gap: 8px;
+  }
+}
+
+// Build your own forms
+
+.build {
+  padding-block: 112px;
+  background-color: var(--form-build-section-background-color);
+
+  @include below($tablet) {
+    padding-block: 88px;
+  }
+
+  @include below($mobile) {
+    padding-block: 48px;
+  }
+}
+
+.build-box {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--form-build-border-color);
+  border-radius: 12px;
+  padding: 39px;
+  background-color: var(--form-build-background-color);
+
+  @include below($tablet) {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 35px;
+  }
+
+  @include below($mobile) {
+    padding: 21px;
+  }
+}
+
+.build-body {
+  flex: 1 1 auto;
+  margin-inline-end: 48px;
+
+  @include below($tablet) {
+    margin-inline-end: 0;
+    margin-block-end: 48px;
+  }
+}
+
+.build-heading {
+  display: flex;
+  align-items: center;
+  margin-block-end: 16px;
+  color: var(--form-build-heading-color);
+
+  &::before {
+    content: "";
+    flex: none;
+    margin-inline-end: 16px;
+    width: 64px;
+    height: 64px;
+    background: url("@public/images/templates/form/build-your-own-forms/pdf.svg")
+      no-repeat center / contain;
+  }
+
+  @include below($tablet) {
+    margin-block-end: 16px;
+  }
+
+  @include below($mobile) {
+    margin-block-end: 16px;
+  }
+}
+
+.build-text {
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--form-build-text-color);
+
+  a {
+    color: var(--form-build-link-color);
+    text-decoration: underline;
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
+
+  @include below($mobile) {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+.build-buttons {
+  display: flex;
+  flex-shrink: 0;
+  gap: 16px;
+
+  @include below($tablet-s) {
+    flex-direction: column;
+  }
+}
