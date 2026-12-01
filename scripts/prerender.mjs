@@ -251,7 +251,6 @@ const homeQuery = (locale, category = "") => ({
   type: m.defaultType(),
   category,
   purpose: "",
-  page: 1,
   locale,
   lang: "",
 });

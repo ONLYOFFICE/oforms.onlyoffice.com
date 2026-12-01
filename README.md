@@ -46,7 +46,6 @@ npm run build
 | `type` | one of `docx,xlsx,pptx,pdf` — defaults to `docx`; opened directly, to the start page |
 | `purpose` | one of `business`, `personal` — omitted is both |
 | `category` | one category slug, e.g. `contracts-legal` |
-| `page` | 1-based page index |
 | `locale` | page language: `ar de en es fr it ja pt zh` |
 | `lang` | catalog language, same values — omitted follows `locale` |
 

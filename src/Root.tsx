@@ -64,13 +64,12 @@ export type TPage =
 export const pageKey = (page: TPage): string =>
   JSON.stringify(
     page.kind === "catalog"
-      ? (({ q, type, category, purpose, page: n, locale, lang }) => [
+      ? (({ q, type, category, purpose, locale, lang }) => [
           "catalog",
           q,
           type,
           category,
           purpose,
-          n,
           locale,
           lang,
         ])(page.query)

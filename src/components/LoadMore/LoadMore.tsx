@@ -32,55 +32,36 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+import { useEffect, useRef, type RefObject } from "react";
 
-.pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
+interface ILoadMoreProps {
+  /** The scroller, or `null` for the viewport: standalone, the document scrolls. */
+  root: RefObject<HTMLElement | null> | null;
+  onMore: () => void;
 }
 
-.pagination-page,
-.pagination-arrow {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  min-width: 34px;
-  height: 34px;
-  padding-inline: 8px;
-  border: 1px solid var(--pagination-border-color);
-  border-radius: 4px;
-  background-color: var(--pagination-background-color);
-  color: var(--pagination-color);
-  font-size: 14px;
-  line-height: 1;
-  transition:
-    background-color 0.2s,
-    color 0.2s;
+// An empty mark after the grid. Remounted per batch, so a fresh observer reports
+// a mark still in range and a tall frame fills.
+const LoadMore = ({ root, onMore }: ILoadMoreProps) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const more = useRef(onMore);
+  more.current = onMore;
 
-  &:hover:not(:disabled, .pagination-page-active) {
-    background-color: var(--pagination-background-color-hover);
-  }
+  useEffect(() => {
+    const mark = ref.current;
+    if (!mark) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && more.current(),
+      // Below: a frame ahead. Above: End or a scrollbar drag jumps the mark from
+      // below the frame to above it standalone, past the site footer, and only a
+      // crossing is reported.
+      { root: root?.current ?? null, rootMargin: "100% 0px" },
+    );
+    observer.observe(mark);
+    return () => observer.disconnect();
+  }, [root]);
 
-  &:disabled {
-    color: var(--pagination-color-disabled);
-    cursor: default;
-  }
-}
+  return <div ref={ref} />;
+};
 
-.pagination-arrow {
-  font-size: 18px;
-}
-
-.pagination-page-active {
-  background-color: var(--pagination-background-color-active);
-  border-color: var(--pagination-background-color-active);
-  color: var(--pagination-color-active);
-  cursor: default;
-}
-
-.pagination-gap {
-  padding-inline: 2px;
-  color: var(--pagination-color);
-}
+export { LoadMore };

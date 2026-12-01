@@ -83,7 +83,6 @@ const TemplatePage = ({
       type: patch.type ?? defaultType(),
       category: patch.category ?? "",
       purpose: "",
-      page: 1,
       locale,
       lang: lang === locale ? "" : lang,
     });

@@ -46,7 +46,7 @@ import clsx from "clsx";
 import { CardGrid } from "./components/CardGrid/CardGrid";
 import { EmptyState } from "./components/EmptyState/EmptyState";
 import { FilterButton } from "./components/FilterButton/FilterButton";
-import { Pagination } from "./components/Pagination/Pagination";
+import { LoadMore } from "./components/LoadMore/LoadMore";
 import { SearchBox } from "./components/SearchBox/SearchBox";
 import { Shelves } from "./components/Shelves/Shelves";
 import { TemplateModal } from "./components/TemplateModal/TemplateModal";
@@ -69,7 +69,7 @@ import { applyTheme, isTheme } from "./theme";
 import { PURPOSE_ORDER, purposeOf, type ITemplate } from "./types";
 import styles from "./App.module.scss";
 
-const PAGE_SIZE = 24;
+const BATCH = 24;
 
 const LANGUAGE_OPTIONS = LANGUAGES.map((item) => ({
   value: item.shortKey,
@@ -104,6 +104,8 @@ const App = ({ initialQuery, initialCatalog }: IAppProps) => {
   // Bumped to re-run the fetch when the locale has not changed (retry).
   const [reloadToken, setReloadToken] = useState(0);
   const [scrolled, setScrolled] = useState(false);
+  // Cards shown; not in the url, so a reload starts with the first batch.
+  const [limit, setLimit] = useState(BATCH);
   const listRef = useRef<HTMLDivElement>(null);
   const appRef = useRef<HTMLDivElement>(null);
 
@@ -126,12 +128,13 @@ const App = ({ initialQuery, initialCatalog }: IAppProps) => {
     });
   }, []);
 
-  // Any change to what is being shown returns to the first page, and to the top
+  // Any change to what is being shown returns to the first batch, and to the top
   // of the list — instantly, since the cards a smooth scroll would travel over
   // belong to the result being replaced.
   const filter = useCallback(
     (patch: Partial<ICatalogQuery>) => {
-      update({ ...patch, page: 1 });
+      update(patch);
+      setLimit(BATCH);
       toListTop();
     },
     [update, toListTop],
@@ -247,14 +250,10 @@ const App = ({ initialQuery, initialCatalog }: IAppProps) => {
     ? (template: ITemplate) => templatePath(template, lang, query.locale)
     : undefined;
 
-  // The start page shows every format's first row and has no pages.
+  // The start page shows every format's first row and has no batches.
   const isStart = query.type === "";
 
-  const pages = isStart
-    ? 1
-    : Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
-  const page = Math.min(query.page, pages);
-  const shown = visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const shown = isStart ? visible : visible.slice(0, limit);
 
   // Not type: it always has a value, so Clear would silently move the user to
   // Documents.
@@ -354,35 +353,29 @@ const App = ({ initialQuery, initialCatalog }: IAppProps) => {
               hrefOf={hrefOf}
               seeAllHref={
                 standalone
-                  ? (type) => queryHref({ ...query, category, type, page: 1 })
+                  ? (type) => queryHref({ ...query, category, type })
                   : undefined
               }
             />
           ) : (
-            <CardGrid
-              templates={shown}
-              type={query.type}
-              lang={lang}
-              onSelect={setSelected}
-              hrefOf={hrefOf}
-            />
+            <>
+              <CardGrid
+                templates={shown}
+                type={query.type}
+                lang={lang}
+                onSelect={setSelected}
+                hrefOf={hrefOf}
+              />
+              {limit < visible.length && (
+                <LoadMore
+                  key={limit}
+                  root={standalone ? null : listRef}
+                  onMore={() => setLimit((n) => n + BATCH)}
+                />
+              )}
+            </>
           ))}
       </div>
-
-      {/* `Pagination` renders nothing for a single page, and an empty footer
-          would still hold its padding. */}
-      {status === "ready" && pages > 1 && (
-        <footer className={styles.footer}>
-          <Pagination
-            page={page}
-            pages={pages}
-            onChange={(next) => {
-              update({ page: next });
-              toListTop();
-            }}
-          />
-        </footer>
-      )}
 
       <TemplateModal
         template={selected}
