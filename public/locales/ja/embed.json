@@ -12,6 +12,7 @@
   "Retry": "再試行",
   "Download": "ダウンロード",
   "TemplateNotFound": "このテンプレートは見つかりませんでした。",
+  "FormDownloading": "入力済みのフォームをダウンロードしています。",
   "AllTypes": "すべて",
   "SeeAll": "すべて表示",
   "CategoryNames": {

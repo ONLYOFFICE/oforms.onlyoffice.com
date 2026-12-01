@@ -12,6 +12,7 @@
   "Retry": "Retry",
   "Download": "Download",
   "TemplateNotFound": "This template could not be found.",
+  "FormDownloading": "Your filled form is downloading.",
   "AllTypes": "All",
   "SeeAll": "See all",
   "CategoryNames": {

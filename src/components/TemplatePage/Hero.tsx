@@ -50,7 +50,8 @@ interface IHeroProps {
   template: ITemplate;
   lang: Locale;
   locale: Locale;
-  editorHref: string;
+  /** PDF forms only. */
+  editorHref: string | null;
   suggestHref: string;
 }
 
@@ -209,7 +210,7 @@ const Hero = ({
           <TemplateButtons
             name={`${name}.${format}`}
             url={url}
-            editorHref={format === "pdf" ? editorHref : null}
+            editorHref={editorHref}
             locale={locale}
           />
 

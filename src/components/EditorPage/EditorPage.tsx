@@ -41,8 +41,14 @@ import styles from "./EditorPage.module.scss";
 
 declare global {
   interface Window {
-    DocsAPI?: { DocEditor: new (id: string, config: object) => unknown };
+    DocsAPI?: {
+      DocEditor: new (id: string, config: object) => IDocEditor;
+    };
   }
+}
+
+interface IDocEditor {
+  downloadAs(format: string): void;
 }
 
 interface IEditorPageProps {
@@ -96,7 +102,11 @@ function randomKey(ext: string): string {
 
 // A fresh key per visit: a shared one would put strangers filling the same form
 // into one co-editing session.
-function editorConfig(template: ITemplate, locale: Locale) {
+function editorConfig(
+  template: ITemplate,
+  locale: Locale,
+  resultMessage: string,
+) {
   const ext = extOf(template);
   return {
     document: {
@@ -109,7 +119,11 @@ function editorConfig(template: ITemplate, locale: Locale) {
     editorConfig: {
       callbackUrl: `${location.origin}/api/editor-callback`,
       lang: EDITOR_LANG[locale] ?? locale,
-      customization: { anonymous: { request: false } },
+      // Complete & Submit force-saves through callbackUrl: without the API origin it fails.
+      customization: {
+        anonymous: { request: false },
+        submitForm: { visible: true, resultMessage },
+      },
       coEditing: { mode: "strict", change: false },
     },
     documentType: DOCUMENT_TYPES[ext],
@@ -140,13 +154,22 @@ const EditorPage = ({ filename, lang, locale }: IEditorPageProps) => {
       );
       if (!template) return setStatus("missing");
 
-      const config = editorConfig(template, locale);
+      const config = editorConfig(template, locale, t("FormDownloading"));
       const token = await signJwt(config, DOC_SERVICE_SECRET);
       await loadApi();
       if (cancelled || !window.DocsAPI) return;
 
       document.title = `${template.meta["card-title"]} | ONLYOFFICE`;
-      new window.DocsAPI.DocEditor(FRAME_ID, { ...config, token });
+      // Submitting stores nothing for the visitor, so it hands them the filled file.
+      const editor: IDocEditor = new window.DocsAPI.DocEditor(FRAME_ID, {
+        ...config,
+        token,
+        events: {
+          onSubmit: () => editor.downloadAs("pdf"),
+          onDownloadAs: ({ data }: { data: { url: string } }) =>
+            location.assign(data.url),
+        },
+      });
     })().catch((error) => {
       console.error("[oforms-embed] editor", error);
       if (!cancelled) setStatus("failed");
@@ -155,7 +178,7 @@ const EditorPage = ({ filename, lang, locale }: IEditorPageProps) => {
     return () => {
       cancelled = true;
     };
-  }, [filename, lang, locale]);
+  }, [filename, lang, locale, t]);
 
   return (
     <div className={styles.editor}>

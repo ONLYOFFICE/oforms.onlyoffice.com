@@ -528,20 +528,21 @@
   }
 }
 
-// The previews' own shapes (1024px wide): A4 portrait, A4 landscape for sheets, 16:9.
+// The usual shapes (1024px wide) until the image loads, then its own: A4 portrait, A4
+// landscape for sheets, 16:9.
 .slider-img {
   width: 100%;
   height: auto;
-  aspect-ratio: 1024 / 1448;
+  aspect-ratio: auto 1024 / 1448;
   object-fit: contain;
 }
 
 .slider-img-xlsx {
-  aspect-ratio: 1024 / 724;
+  aspect-ratio: auto 1024 / 724;
 }
 
 .slider-img-pptx {
-  aspect-ratio: 1024 / 576;
+  aspect-ratio: auto 1024 / 576;
 }
 
 .slider-button {

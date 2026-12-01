@@ -120,6 +120,14 @@
   aspect-ratio: 16 / 9;
 }
 
+/* Landscape pages and portrait slides keep their shape inside the box. */
+.card-docx .card-preview,
+.card-pdf .card-preview,
+.card-pptx .card-preview {
+  object-fit: contain;
+  object-position: center;
+}
+
 .card-docx .card-preview,
 .card-pdf .card-preview {
   max-width: none;
