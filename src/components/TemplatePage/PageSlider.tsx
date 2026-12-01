@@ -33,7 +33,6 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { useEffect, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import type { TAllowedTypes } from "../../types";
@@ -47,27 +46,14 @@ interface IPageSliderProps {
   format: TAllowedTypes;
 }
 
-// Takes the image's own shape once known: a landscape document, or a sheet's print area.
-const fit = (img: HTMLImageElement) => {
-  if (img.naturalWidth) {
-    img.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
-  }
-};
-
 /**
  * The template's page images in a scroll-snap strip, one per view. Each starts in a
- * box of its format's usual page shape, so the common case does not move as it loads.
+ * box of its format's usual page shape and takes its own once it loads, in CSS, so it
+ * does not wait for hydration.
  */
 const PageSlider = ({ pages, name, format }: IPageSliderProps) => {
   const { t } = useTranslation("embed");
   const strip = useStrip(pages.length);
-
-  // Images that loaded before hydration fired their load event to no listener.
-  useEffect(() => {
-    strip.ref.current
-      ?.querySelectorAll("img")
-      .forEach((img) => img.complete && fit(img));
-  }, [strip.ref]);
 
   if (pages.length === 0) return null;
 
@@ -82,9 +68,6 @@ const PageSlider = ({ pages, name, format }: IPageSliderProps) => {
               alt={`${name} ${index + 1}`}
               loading={index === 0 ? undefined : "lazy"}
               decoding="async"
-              onLoad={(event: SyntheticEvent<HTMLImageElement>) =>
-                fit(event.currentTarget)
-              }
             />
           </div>
         ))}
