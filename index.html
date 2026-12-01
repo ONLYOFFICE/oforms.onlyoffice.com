@@ -56,6 +56,17 @@
               document.documentElement.dataset.announceClosed = "";
             }
           } catch (e) {}
+          // A template page is prerendered in its prefix's language; under `?lang=`
+          // main.tsx renders its interface in another, so only the template's own
+          // content (marked `lang`) shows until then.
+          var ui = new URLSearchParams(location.search).get("lang");
+          if (
+            document.documentElement.dataset.page === "template" &&
+            __LOCALES__.indexOf(ui) >= 0 &&
+            ui !== document.documentElement.lang
+          ) {
+            document.documentElement.dataset.relang = "";
+          }
         }
         var theme =
           window.RendererProcessVariable && window.RendererProcessVariable.theme;
@@ -64,6 +75,21 @@
         }
       })();
     </script>
+    <!-- Shown anyway after 3 s, should the bundle fail. -->
+    <style>
+      [data-relang] #root {
+        visibility: hidden;
+        animation: relang 0s 3s forwards;
+      }
+      [data-relang] #root [lang] {
+        visibility: visible;
+      }
+      @keyframes relang {
+        to {
+          visibility: visible;
+        }
+      }
+    </style>
     <!-- prerender: chunk styles -->
 
     <!-- The catalog is the largest download and the grid waits for it, so it starts here
@@ -72,7 +98,7 @@
          never read the catalog (template, editor, form-submit). -->
     <script id="catalog-preload">
       (function () {
-        var supported = ["ar", "de", "en", "es", "fr", "it", "ja", "pt", "zh"];
+        var supported = __LOCALES__;
         var known = function (value) {
           return supported.indexOf(value) >= 0 ? value : "";
         };

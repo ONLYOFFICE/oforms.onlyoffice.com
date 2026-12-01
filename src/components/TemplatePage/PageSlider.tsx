@@ -44,6 +44,8 @@ interface IPageSliderProps {
   pages: string[];
   name: string;
   format: TAllowedTypes;
+  /** The template's language: the alts are its name, and it keeps the images visible under `data-relang`. */
+  lang: string;
 }
 
 /**
@@ -51,7 +53,7 @@ interface IPageSliderProps {
  * box of its format's usual page shape and takes its own once it loads, in CSS, so it
  * does not wait for hydration.
  */
-const PageSlider = ({ pages, name, format }: IPageSliderProps) => {
+const PageSlider = ({ pages, name, format, lang }: IPageSliderProps) => {
   const { t } = useTranslation("embed");
   const strip = useStrip(pages.length);
 
@@ -59,7 +61,12 @@ const PageSlider = ({ pages, name, format }: IPageSliderProps) => {
 
   return (
     <div className={styles.slider}>
-      <div className={styles["slider-strip"]} ref={strip.ref} onScroll={strip.update}>
+      <div
+        className={styles["slider-strip"]}
+        ref={strip.ref}
+        onScroll={strip.update}
+        lang={lang}
+      >
         {pages.map((src, index) => (
           <div className={styles["slider-item"]} key={src}>
             <img

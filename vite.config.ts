@@ -36,6 +36,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
+import { SUPPORTED } from "./src/locale";
 
 const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -64,7 +65,8 @@ const stampVersion = () => ({
   transformIndexHtml: (html: string) =>
     html
       .replace("__DATA_VERSION__", DATA_VERSION)
-      .replace("__DATA_URL__", DATA_URL.replace(/\/$/, "")),
+      .replace("__DATA_URL__", DATA_URL.replace(/\/$/, ""))
+      .replace(/__LOCALES__/g, JSON.stringify(SUPPORTED)),
 });
 
 export default defineConfig({

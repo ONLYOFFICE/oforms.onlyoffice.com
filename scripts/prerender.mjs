@@ -195,7 +195,14 @@ function head({ title, description, pathname, noindex, alternates }) {
 
 const PRELOAD = /\s*<script id="catalog-preload">[\s\S]*?<\/script>/;
 
-function html({ locale, headTags, markup = "", state, preload, kind }) {
+function html({
+  locale,
+  headTags,
+  markup = "",
+  state,
+  preload,
+  kind = "catalog",
+}) {
   let out = shell
     .replace(
       "<!-- prerender: chunk styles -->",
@@ -203,7 +210,7 @@ function html({ locale, headTags, markup = "", state, preload, kind }) {
     )
     .replace(
       /<html lang="[^"]*">/,
-      `<html lang="${locale}" dir="${RTL.has(locale) ? "rtl" : "ltr"}">`,
+      `<html lang="${locale}" dir="${RTL.has(locale) ? "rtl" : "ltr"}" data-page="${kind}">`,
     )
     .replace(/<title>[^<]*<\/title>/, headTags);
   if (!preload) out = out.replace(PRELOAD, "");

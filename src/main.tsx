@@ -35,6 +35,7 @@
 import "./styles/base.css";
 
 import { lazy } from "react";
+import { flushSync } from "react-dom";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { Root, pageKey, type IChrome, type IViews, type TPage } from "./Root";
 import { configureEnv, isStandalone, readBrowserEnv } from "./env";
@@ -191,8 +192,12 @@ async function start(): Promise<void> {
     hydrateRoot(container, tree);
   } else {
     container.replaceChildren();
-    createRoot(container).render(tree);
+    const root = createRoot(container);
+    // The content is committed before `data-relang` is removed; the site chrome
+    // follows when its chunk arrives.
+    flushSync(() => root.render(tree));
   }
+  delete document.documentElement.dataset.relang;
 }
 
 void start();

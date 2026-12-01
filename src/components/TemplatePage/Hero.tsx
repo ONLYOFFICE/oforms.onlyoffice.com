@@ -221,6 +221,7 @@ const Hero = ({
           pages={pageImageUrls(template)}
           name={name}
           format={format}
+          lang={lang}
         />
       </div>
     </section>
