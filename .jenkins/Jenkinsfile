@@ -12,7 +12,6 @@ switch(BRANCH_NAME) {
     deploy_app_name = "templates.teamlab.info"
     region="info"
     cloud_front_distribution_id="E3OQ4LKWZZXBRX"
-    cdn77_distribution_id="1913924170"
     site_url="https://templates.teamlab.info"   
     public_static_url="https://static-oforms.teamlab.info"
     next_public_main_site_base_domain="https://www.teamlab.info"
@@ -211,10 +210,7 @@ pipeline {
     }
 
     stage('cdn77_purge') {
-      when { 
-        anyOf { branch 'develop'; 
-                branch 'master' }
-      }
+      when { branch 'master' }
       environment {
         cdn77_distribution_id = "${cdn77_distribution_id}"
       }
