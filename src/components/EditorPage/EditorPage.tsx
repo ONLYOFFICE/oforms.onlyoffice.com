@@ -149,14 +149,13 @@ const EditorPage = ({ filename, lang, locale }: IEditorPageProps) => {
       if (!DOC_SERVICE_URL || !DOC_SERVICE_SECRET) {
         throw new Error("DOCSERVICE_URL or _SECRET is not configured");
       }
-      const template = (await loadCatalog(lang)).find(
-        (item) => item.meta.slug === filename,
-      );
+      const [list] = await Promise.all([loadCatalog(lang), loadApi()]);
+      const template = list.find((item) => item.meta.slug === filename);
+      if (cancelled) return;
       if (!template) return setStatus("missing");
 
       const config = editorConfig(template, locale, t("FormDownloading"));
       const token = await signJwt(config, DOC_SERVICE_SECRET);
-      await loadApi();
       if (cancelled || !window.DocsAPI) return;
 
       document.title = `${template.meta["card-title"]} | ONLYOFFICE`;
