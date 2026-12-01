@@ -177,6 +177,10 @@ canonicals and the sitemap; only `templates.onlyoffice.com` gets an indexable
   at the edge or open in a tab still need their bundle; older than 30 days are
   pruned), pages `max-age=0, must-revalidate, s-maxage=31536000`, pages of removed
   templates deleted, CloudFront invalidated (`/*`).
+- **templates.teamlab.info**: Jenkins on `develop`, after the API service: the same
+  prerender (in `node:24-alpine`, against `asc.docs.teamlab.info` with the secret of
+  `NEXT_PUBLIC_EDITOR_CREDS_TEST`) and `scripts/publish.sh` to
+  `s3://content-templates.teamlab.info`, CloudFront `E3OQ4LKWZZXBRX`.
 - **Templates**: `.github/workflows/sync-docspace.yml`: the DocSpace room to
   `files/`, `images/` and `data/` in the bucket, then the same prerender and publish,
   since every page carries catalog data. Daily from `master`, or by hand (a dry run

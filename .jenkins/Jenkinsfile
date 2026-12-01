@@ -16,6 +16,8 @@ switch(BRANCH_NAME) {
     site_url="https://templates.teamlab.info"   
     public_static_url="https://static-oforms.teamlab.info"
     next_public_main_site_base_domain="https://www.teamlab.info"
+    docservice_url="https://asc.docs.teamlab.info"
+    pages_bucket_url="s3://content-templates.teamlab.info"
     break
   case "master":
     aws_region="us-west-2"
@@ -106,11 +108,15 @@ pipeline {
             cp .jenkins/build.sh ".jenkins/${deploy_app_name}_build.sh"
 
             # Jenkins deploys the API service (server/), which reads this at start; the
-            # pages are static files deployed by .github/workflows/deploy-embed.yml.
+            # pages are static files: the 'pages' stage on develop, on master
+            # .github/workflows/deploy-embed.yml.
             printf 'PUBLIC_URL=%s\n' "$site_url" > server/.env
             
             tar -czpf ".jenkins/${deploy_app_name}.tar.gz" \
               --exclude ".git" \
+              --exclude "./node_modules" \
+              --exclude "./dist" \
+              --exclude "./dist-ssr" \
               --exclude ".gitignore" \
               --exclude ".jenkins" \
               --exclude "README.md" .
@@ -140,11 +146,48 @@ pipeline {
           verbose: false)])
       }
     }
-    stage('invalidation') {
-      when { 
-        anyOf { branch 'develop'; 
-                branch 'master' }
+
+    // The prerendered pages to the bucket behind CloudFront; publish.sh invalidates it.
+    stage('pages') {
+      when { branch 'develop' }
+      environment {
+        aws_region = "${aws_region}"
+        site_url = "${site_url}"
+        next_public_main_site_base_domain = "${next_public_main_site_base_domain}"
+        docservice_url = "${docservice_url}"
+        pages_bucket_url = "${pages_bucket_url}"
+        cloud_front_distribution_id = "${cloud_front_distribution_id}"
       }
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'NEXT_PUBLIC_EDITOR_CREDS_TEST',
+                passwordVariable: 'DOCSERVICE_SECRET',
+                usernameVariable: 'editor_api_url'),
+                usernamePassword(credentialsId: 'aws_build_robot',
+                passwordVariable: 'secret_key',
+                usernameVariable: 'access_key')]) {
+          sh '''
+            docker run --rm -u "$(id -u):$(id -g)" \
+              -e HOME=/tmp \
+              -e NODE_OPTIONS="--max-old-space-size=4096" \
+              -e PUBLIC_URL="$site_url" \
+              -e SITE_URL="$next_public_main_site_base_domain" \
+              -e DOCSERVICE_URL="$docservice_url" \
+              -e DOCSERVICE_SECRET \
+              -v "$PWD":/app -w /app node:24-alpine \
+              sh -c "npm ci && npm run prerender"
+
+            export AWS_ACCESS_KEY_ID="$access_key"
+            export AWS_SECRET_ACCESS_KEY="$secret_key"
+            export AWS_DEFAULT_REGION="$aws_region"
+            AWS_BUCKET_URL="$pages_bucket_url" CF_DISTRIBUTION_ID="$cloud_front_distribution_id" \
+              bash scripts/publish.sh
+          '''
+        }
+      }
+    }
+
+    stage('invalidation') {
+      when { branch 'master' }
       environment {
         aws_region = "${aws_region}"
         cloud_front_distribution_id = "${cloud_front_distribution_id}"
