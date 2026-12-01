@@ -70,12 +70,19 @@ const pageModules = import.meta.glob(
   { import: "default" },
 ) as Record<string, () => Promise<Record<string, string>>>;
 
-export async function loadPageStrings(locales: readonly Locale[]) {
+export async function loadPageStrings(
+  locales: readonly Locale[],
+  namespaces: readonly string[] = ["form", "form-submit"],
+) {
   await Promise.all(
     Object.entries(pageModules).map(async ([path, load]) => {
       const [, locale, namespace] =
         path.match(/locales\/([^/]+)\/([^/]+)\.json$/) ?? [];
-      if (!locales.includes(locale as Locale)) return;
+      if (
+        !locales.includes(locale as Locale) ||
+        !namespaces.includes(namespace)
+      )
+        return;
       i18n.addResourceBundle(locale, namespace, await load(), true, true);
     }),
   );

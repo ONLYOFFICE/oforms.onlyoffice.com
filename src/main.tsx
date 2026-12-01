@@ -42,7 +42,7 @@ import { configureEnv, isStandalone, readBrowserEnv } from "./env";
 import { loadCatalog } from "./data";
 import { initI18n, loadPageStrings } from "./i18n";
 import { readQuery } from "./query";
-import { FALLBACK, isLocale, type Locale } from "./locale";
+import { isLocale, type Locale } from "./locale";
 import { isCategory, parsePath } from "./route";
 import type { ITemplate } from "./types";
 
@@ -85,9 +85,10 @@ async function findTemplate(lang: Locale, slug: string) {
   }
 }
 
-// The standalone pages are chunks of their own, with their strings; Desktop and the
-// catalog never load them.
-async function loadViews(page: TPage, locales: Locale[]): Promise<IViews> {
+// The standalone pages are chunks of their own, with their strings in the page
+// language only (every locale carries every key, so `en` would never be read);
+// Desktop and the catalog never load them.
+async function loadViews(page: TPage, locale: Locale): Promise<IViews> {
   if (page.kind === "catalog") return {};
   const [views] = await Promise.all([
     page.kind === "template"
@@ -101,7 +102,11 @@ async function loadViews(page: TPage, locales: Locale[]): Promise<IViews> {
         : import("./components/FormSubmitPage/FormSubmitPage").then((m) => ({
             FormSubmit: m.FormSubmitPage,
           })),
-    loadPageStrings(locales),
+    page.kind === "template"
+      ? loadPageStrings([locale], ["form"])
+      : page.kind === "form-submit"
+        ? loadPageStrings([locale], ["form-submit"])
+        : undefined,
   ]);
   return views;
 }
@@ -164,7 +169,7 @@ async function start(): Promise<void> {
   const prerendered = readPrerendered();
   const reuse = isStandalone() && prerendered?.key === pageKey(page);
 
-  const views = loadViews(page, [...new Set([locale, lang, FALLBACK])]);
+  const views = loadViews(page, locale);
 
   if (page.kind === "template") {
     // The served file is this slug's page (or 404.html, whose state is a null
