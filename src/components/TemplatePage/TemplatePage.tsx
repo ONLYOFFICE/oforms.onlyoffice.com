@@ -37,7 +37,7 @@ import { useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { defaultType, queryHref } from "../../query";
 import { isRtlLocale, type Locale } from "../../locale";
-import type { ITemplate } from "../../types";
+import { extOf, type ITemplate } from "../../types";
 import { Hero } from "./Hero";
 import { RecentlyViewed } from "./RecentlyViewed";
 import {
@@ -58,6 +58,7 @@ interface ITemplatePageProps {
 }
 
 // The website's editor link: `?formlang=` only when the template's language differs.
+// PDF only: the editor opens with `fillForms`, a read-only view of anything else.
 const editorHref = (slug: string, lang: Locale, locale: Locale) =>
   `/editor?lang=${locale}${lang === locale ? "" : `&formlang=${lang}`}&filename=${slug}`;
 
@@ -102,7 +103,8 @@ const TemplatePage = ({
 
   const { meta } = template;
   const name = meta["card-title"];
-  const editor = editorHref(meta.slug, lang, locale);
+  const editor =
+    extOf(template) === "pdf" ? editorHref(meta.slug, lang, locale) : null;
   const suggest = `mailto:marketing@onlyoffice.com?subject=${t("SuggestingChangesLink", { name })}&body=${t("SuggestingChangesLink", { name })}.`;
 
   return (
@@ -133,7 +135,7 @@ const TemplatePage = ({
         editorHref={editor}
         suggestHref={suggest}
       />
-      <HowToCreate name={name} editorHref={editor} />
+      {editor && <HowToCreate name={name} editorHref={editor} />}
       <RecentlyViewed template={template} lang={lang} locale={locale} />
       <ExploreOtherTemplates catalogHref={(type) => catalogHref({ type })} />
       <PopularCategories
