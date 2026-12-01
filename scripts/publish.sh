@@ -28,7 +28,8 @@ cutoff=$(date -u -d "30 days ago" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-
 current=$(ls dist/assets)
 aws s3api list-objects-v2 --bucket "${bucket%%/*}" --prefix "${prefix}assets/" \
   --query "Contents[?LastModified<'$cutoff'].Key" --output text |
-  tr '\t' '\n' | grep -v '^None$' | grep -v '^$' |
+  tr '\t' '\n' |
   while read -r key; do
+    [ -n "$key" ] && [ "$key" != None ] || continue
     grep -qxF "${key##*/}" <<<"$current" || aws s3 rm "s3://${bucket%%/*}/$key"
   done
