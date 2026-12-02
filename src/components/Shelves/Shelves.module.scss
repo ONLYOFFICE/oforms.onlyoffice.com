@@ -66,3 +66,52 @@
     text-decoration: underline;
   }
 }
+
+.shelf-row {
+  position: relative;
+}
+
+.shelf-arrow {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--card-preview-wrapper-border-color);
+  border-radius: 50%;
+  color: var(--card-heading-color);
+  background-color: var(--main-background-color);
+  box-shadow: 0 2px 8px var(--main-header-shadow-color);
+  transform: translateY(-50%);
+  cursor: pointer;
+
+  // A touch screen swipes the row.
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+.shelf-prev {
+  inset-inline-start: 8px;
+
+  svg {
+    transform: rotate(180deg);
+  }
+}
+
+.shelf-next {
+  inset-inline-end: 8px;
+}
+
+:global([dir="rtl"]) {
+  .shelf-prev svg {
+    transform: none;
+  }
+
+  .shelf-next svg {
+    transform: rotate(180deg);
+  }
+}

@@ -101,3 +101,15 @@ export const ChevronIcon = ({ open }: { open: boolean }) => (
     />
   </svg>
 );
+
+/** Points to the inline end; the stylesheet turns it for prev and for RTL. */
+export const ArrowIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      fill="currentColor"
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M9.29 17.68C8.9 17.28 8.9 16.65 9.29 16.26L13.54 12L9.3 7.74C8.91 7.35 8.91 6.72 9.3 6.32L9.32 6.3C9.71 5.9 10.34 5.9 10.73 6.29L15.7 11.28C15.88 11.45 15.97 11.67 15.99 11.9C16.02 12.19 15.93 12.49 15.71 12.72L10.73 17.71C10.34 18.1 9.71 18.1 9.32 17.7L9.29 17.68Z"
+    />
+  </svg>
+);

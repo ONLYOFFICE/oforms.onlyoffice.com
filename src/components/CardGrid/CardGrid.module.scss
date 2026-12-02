@@ -72,21 +72,33 @@
 
 // Six cards wrapped into 2–4 columns would leave a ragged second row; the start
 // page's rows scroll sideways instead, at the width the grid's columns start from.
-@media (max-width: 1311px) {
-  :global(:root[data-standalone]) .grid-shelf {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 160px;
-    overflow-x: auto;
-    // Room for the focus ring and the scrollbar, which overflow would clip.
-    padding: 4px;
-    margin: -4px;
-    padding-block-end: 12px;
+// From 1312px six fill the row as in the grid, and a category page's longer rows
+// scroll on from there.
+:global(:root[data-standalone]) .grid-shelf {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 160px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  // Room for the focus ring and the scrollbar, which overflow would clip.
+  padding: 4px;
+  margin: -4px;
+  padding-block-end: 12px;
+  scroll-padding-inline: 4px;
+
+  > * {
+    scroll-snap-align: start;
   }
 }
 
-@media (min-width: 600px) and (max-width: 1311px) {
+@media (min-width: 600px) {
   :global(:root[data-standalone]) .grid-shelf {
     grid-auto-columns: 240px;
+  }
+}
+
+@media (min-width: 1312px) {
+  :global(:root[data-standalone]) .grid-shelf {
+    grid-auto-columns: calc((100% - 5 * 32px) / 6);
   }
 }

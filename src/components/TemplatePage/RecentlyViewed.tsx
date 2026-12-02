@@ -41,8 +41,8 @@ import { isLocale, isRtlLocale, type Locale } from "../../locale";
 import { templatePath } from "../../route";
 import { extOf, isAllowedType, type ITemplate } from "../../types";
 import card from "../Card/Card.module.scss";
-import { ArrowIcon } from "./icons";
-import { useStrip } from "./useStrip";
+import { ArrowIcon } from "../icons";
+import { useStrip } from "../../hooks/useStrip";
 import styles from "./TemplatePage.module.scss";
 
 // The website's entry, field names and all, so visitors keep their history.

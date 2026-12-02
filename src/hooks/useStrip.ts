@@ -38,10 +38,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 /**
  * Prev/next for a horizontal scroll-snap strip. The strip scrolls without them;
  * they only page it, so the server renders them in their first-page state.
+ * `overflows`: whether that state has more to the end, when the server cannot know.
  */
-export function useStrip(count: number) {
+export function useStrip(count: number, overflows = count > 1) {
   const ref = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ start: true, end: count <= 1 });
+  const [edges, setEdges] = useState({ start: true, end: !overflows });
 
   const update = useCallback(() => {
     const el = ref.current;

@@ -351,6 +351,7 @@ const App = ({ initialQuery, initialCatalog }: IAppProps) => {
               onSelect={setSelected}
               onSeeAll={(type) => filter({ type })}
               hrefOf={hrefOf}
+              uncapped={category !== ""}
               seeAllHref={
                 standalone
                   ? (type) => queryHref({ ...query, category, type })

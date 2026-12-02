@@ -33,9 +33,12 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import type { MouseEvent } from "react";
+import { useEffect, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
+import clsx from "clsx";
 import { CardGrid } from "../CardGrid/CardGrid";
+import { ArrowIcon } from "../icons";
+import { useStrip } from "../../hooks/useStrip";
 import type { Locale } from "../../locale";
 import {
   TYPE_LABEL_KEYS,
@@ -64,9 +67,71 @@ interface IShelvesProps {
   hrefOf?: (template: ITemplate) => string;
   // Standalone: "See all" is a link crawlers follow; a plain click still filters in place.
   seeAllHref?: (type: string) => string;
+  /** Every template in its row: a category page is what links each template page. */
+  uncapped?: boolean;
 }
 
-/** The standalone start page: the first row of each format, in catalog order. */
+interface IRowProps {
+  templates: ITemplate[];
+  type: string;
+  lang: Locale;
+  onSelect: (template: ITemplate) => void;
+  hrefOf?: (template: ITemplate) => string;
+}
+
+// Arrows are for a mouse, which cannot scroll sideways without Shift: out of the tab
+// order, since the cards are in it and focusing one scrolls it into view.
+const Row = ({ templates, type, lang, onSelect, hrefOf }: IRowProps) => {
+  const { t } = useTranslation("embed");
+  // Six fit from 1312px; narrower, the server cannot know, so the arrow waits.
+  const strip = useStrip(templates.length, templates.length > SHELF_SIZE);
+
+  // Search and category re-render the same scroller, which would keep its offset
+  // and open a new list mid-row.
+  const first = templates[0]?.id;
+  useEffect(() => {
+    if (strip.ref.current) strip.ref.current.scrollLeft = 0;
+  }, [first, templates.length, strip.ref]);
+
+  return (
+    <div className={styles["shelf-row"]}>
+      <CardGrid
+        ref={strip.ref}
+        onScroll={strip.update}
+        templates={templates}
+        type={type}
+        lang={lang}
+        onSelect={onSelect}
+        hrefOf={hrefOf}
+        shelf
+      />
+      {!strip.start && (
+        <button
+          className={clsx(styles["shelf-arrow"], styles["shelf-prev"])}
+          type="button"
+          tabIndex={-1}
+          aria-label={t("Previous")}
+          onClick={() => strip.go(-1)}
+        >
+          <ArrowIcon />
+        </button>
+      )}
+      {!strip.end && (
+        <button
+          className={clsx(styles["shelf-arrow"], styles["shelf-next"])}
+          type="button"
+          tabIndex={-1}
+          aria-label={t("Next")}
+          onClick={() => strip.go(1)}
+        >
+          <ArrowIcon />
+        </button>
+      )}
+    </div>
+  );
+};
+
+/** The standalone start page: a row per format, in catalog order, of its first six or, on a category page, all. */
 const Shelves = ({
   templates,
   lang,
@@ -74,6 +139,7 @@ const Shelves = ({
   onSeeAll,
   hrefOf,
   seeAllHref,
+  uncapped,
 }: IShelvesProps) => {
   const { t } = useTranslation("MainTemplate");
 
@@ -113,13 +179,12 @@ const Shelves = ({
                   </button>
                 ))}
             </div>
-            <CardGrid
-              templates={all.slice(0, SHELF_SIZE)}
+            <Row
+              templates={uncapped ? all : all.slice(0, SHELF_SIZE)}
               type={type}
               lang={lang}
               onSelect={onSelect}
               hrefOf={hrefOf}
-              shelf
             />
           </section>
         );

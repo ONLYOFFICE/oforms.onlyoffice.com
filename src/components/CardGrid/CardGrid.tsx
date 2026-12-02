@@ -33,6 +33,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+import type { Ref } from "react";
 import clsx from "clsx";
 import { Card } from "../Card/Card";
 import type { Locale } from "../../locale";
@@ -47,6 +48,8 @@ interface ICardGridProps {
   hrefOf?: (template: ITemplate) => string;
   /** One row, scrolling sideways where it would wrap. */
   shelf?: boolean;
+  ref?: Ref<HTMLDivElement>;
+  onScroll?: () => void;
 }
 
 const CardGrid = ({
@@ -56,8 +59,12 @@ const CardGrid = ({
   onSelect,
   hrefOf,
   shelf,
+  ref,
+  onScroll,
 }: ICardGridProps) => (
   <div
+    ref={ref}
+    onScroll={onScroll}
     className={clsx(
       styles.grid,
       styles[`grid-${type}`],

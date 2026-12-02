@@ -36,8 +36,8 @@
 import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import type { TAllowedTypes } from "../../types";
-import { ArrowIcon } from "./icons";
-import { useStrip } from "./useStrip";
+import { ArrowIcon } from "../icons";
+import { useStrip } from "../../hooks/useStrip";
 import styles from "./Hero.module.scss";
 
 interface IPageSliderProps {
