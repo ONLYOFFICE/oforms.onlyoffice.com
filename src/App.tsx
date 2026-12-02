@@ -259,6 +259,15 @@ const App = ({ initialQuery, initialCatalog }: IAppProps) => {
   // Documents.
   const hasFilters = query.q !== "" || category !== "" || query.purpose !== "";
 
+  // A category page is headed by its own title, without the site name.
+  const generic = t("FreeDocumentTemplatesAndFillableForms", {
+    ns: "MainTemplate",
+  });
+  const heading = category
+    ? t(`${category}.title`, { ns: "category-seo", defaultValue: generic })
+        .replace(/ \| ONLYOFFICE$/, "")
+    : generic;
+
   const clearFilters = () => filter({ q: "", category: "", purpose: "" });
 
   return (
@@ -267,9 +276,7 @@ const App = ({ initialQuery, initialCatalog }: IAppProps) => {
         className={clsx(styles.header, scrolled && styles["header-scrolled"])}
       >
         {standalone && (
-          <h1 className={styles.title}>
-            {t("FreeDocumentTemplatesAndFillableForms", { ns: "MainTemplate" })}
-          </h1>
+          <h1 className={styles.title}>{heading}</h1>
         )}
 
         <div className={styles.toolbar}>

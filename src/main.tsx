@@ -89,7 +89,11 @@ async function findTemplate(lang: Locale, slug: string) {
 // language only (every locale carries every key, so `en` would never be read);
 // Desktop and the catalog never load them.
 async function loadViews(page: TPage, locale: Locale): Promise<IViews> {
-  if (page.kind === "catalog") return {};
+  if (page.kind === "catalog") {
+    // Standalone, the heading is the category's; fetched beside the awaited catalog.
+    if (isStandalone()) await loadPageStrings([locale], ["category-seo"]);
+    return {};
+  }
   const [views] = await Promise.all([
     page.kind === "template"
       ? import("./components/TemplatePage/TemplatePage").then((m) => ({

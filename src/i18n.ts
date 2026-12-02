@@ -63,16 +63,16 @@ for (const [path, data] of Object.entries(modules)) {
   (resources[locale] ??= {} as ResourceLanguage)[namespace] = data;
 }
 
-// The standalone pages' own strings (template page, form submit): a chunk per file,
-// loaded with the page, so the catalog and Desktop never download them (+6.4 KB gzipped).
+// The standalone pages' own strings (template page, form submit, category headings):
+// a chunk per file, loaded with the page, so Desktop never downloads them.
 const pageModules = import.meta.glob(
-  "../public/locales/*/{form,form-submit}.json",
+  "../public/locales/*/{form,form-submit,category-seo}.json",
   { import: "default" },
 ) as Record<string, () => Promise<Record<string, string>>>;
 
 export async function loadPageStrings(
   locales: readonly Locale[],
-  namespaces: readonly string[] = ["form", "form-submit"],
+  namespaces: readonly string[] = ["form", "form-submit", "category-seo"],
 ) {
   await Promise.all(
     Object.entries(pageModules).map(async ([path, load]) => {
