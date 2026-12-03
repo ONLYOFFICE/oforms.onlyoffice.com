@@ -22,15 +22,14 @@ switch(BRANCH_NAME) {
     aws_region="us-west-2"
     awslogs_region = "us-west-2"
     awslogs_group = "/site/www"
-    awslogs_stream = "templates-cms.onlyoffice.com"
-    awslogs_stream_errors = "templates-cms.onlyoffice.com-errors"
+    awslogs_stream = "templates.onlyoffice.com-v2"
+    awslogs_stream_errors = "templates.onlyoffice.com-v2-errors"
     awslogs_enabled = "true"
-    deploy_expose_port = "40002"
-    deploy_app_name = "templates.onlyoffice.com"
+    deploy_expose_port = "40004"
+    deploy_app_name = "templates.onlyoffice.com-v2"
     region="com"
-    MONITOR_ID = '58439000014815195'
-    cloud_front_distribution_id="E18Y5OI4JS5NAJ"
-    cdn77_distribution_id="1919473175"
+    cloud_front_distribution_id="${env.PROD_V2_CF_ID ?: ''}"
+    pages_bucket_url="s3://content-templates.onlyoffice.com"
     site_url="https://templates.onlyoffice.com"    
     public_static_url="https://static-oforms.onlyoffice.com"
     next_public_main_site_base_domain="https://www.onlyoffice.com"
@@ -50,13 +49,20 @@ pipeline {
     buildDiscarder (logRotator(numToKeepStr: '5', artifactNumToKeepStr: '5'))
   }
   stages {
-    stage('stop_monitor') {
+    stage('verify parallel production target') {
       when { branch 'master' }
       steps {
-        build job: 'monitor.24x7.start.stop', 
-          parameters: [string(name: 'monitor_id', value: "${MONITOR_ID}"), 
-          string(name: 'action', value: 'suspend')]
-      }    
+        withCredentials([usernamePassword(credentialsId: 'aws_build_robot',
+                passwordVariable: 'AWS_SECRET_ACCESS_KEY', usernameVariable: 'AWS_ACCESS_KEY_ID')]) {
+          script {
+            env.PROD_V2_CF_DOMAIN = sh(returnStdout: true, script: '''
+              set -eu
+              export AWS_DEFAULT_REGION=us-west-2
+              bash .jenkins/verify-prod-target.sh "${PROD_V2_CF_ID:-}"
+            ''').trim()
+          }
+        }
+      }
     }
     
     stage('deploy') {
@@ -74,7 +80,7 @@ pipeline {
         deploy_app_name = "${deploy_app_name}"
         aws_region = "${aws_region}"
         region = "${region}"        
-        site_url="${site_url}"
+        site_url="${env.BRANCH_NAME == 'master' ? 'https://' + env.PROD_V2_CF_DOMAIN : site_url}"
         next_public_main_site_base_domain="${next_public_main_site_base_domain}"
         public_static_url="${public_static_url}"
       }
@@ -98,18 +104,15 @@ pipeline {
               REVALIDATE_AUTHORIZATION_TOKEN=$REVALIDATE_AUTHORIZATION_TOKEN_TEST 
             fi
 
-            sed -i "s^var_notification_app_name^$site_url^" .jenkins/build.sh
-            sed -i "s^var_awslogs_region^$awslogs_region^" .jenkins/build.sh
-            sed -i "s^var_awslogs_group^$awslogs_group^" .jenkins/build.sh
-            sed -i "s^var_awslogs_stream^$awslogs_stream^" .jenkins/build.sh
-            sed -i "s^var_expose_port^$deploy_expose_port^" .jenkins/build.sh
-            sed -i "s^var_app_name^$deploy_app_name^" .jenkins/build.sh
-            cp .jenkins/build.sh ".jenkins/${deploy_app_name}_build.sh"
+            sed -e "s^var_notification_app_name^$site_url^" \
+                -e "s^var_awslogs_region^$awslogs_region^" \
+                -e "s^var_awslogs_group^$awslogs_group^" \
+                -e "s^var_awslogs_stream^$awslogs_stream^" \
+                -e "s^var_expose_port^$deploy_expose_port^" \
+                -e "s^var_app_name^$deploy_app_name^" .jenkins/build.sh > ".jenkins/${deploy_app_name}_build.sh"
 
-            # Jenkins deploys the API service (server/), which reads this at start; the
-            # pages are static files: the 'pages' stage on develop, on master
-            # .github/workflows/deploy-embed.yml.
-            printf 'PUBLIC_URL=%s\n' "$site_url" > server/.env
+            printf 'PUBLIC_URL=%s\nDEPLOY_REVISION=%s\n' "$site_url" "$GIT_COMMIT" > server/.env
+            cp .jenkins/check-api.sh server/deploy-check.sh
             
             tar -czpf ".jenkins/${deploy_app_name}.tar.gz" \
               --exclude ".git" \
@@ -128,8 +131,7 @@ pipeline {
           transfers: [sshTransfer(cleanRemote: false, 
             excludes: '', 
             execCommand: """
-              sudo bash "/home/ubuntu/deploy/.jenkins/${env.deploy_app_name}_build.sh" \
-                  2>&1 | tee -a "/home/ubuntu/deploy/${env.deploy_app_name}_deploy.log"
+              bash -o pipefail -c 'sudo bash "/home/ubuntu/deploy/.jenkins/${env.deploy_app_name}_build.sh" 2>&1 | tee -a "/home/ubuntu/deploy/${env.deploy_app_name}_deploy.log"'
             """, 
             execTimeout: 1200000, 
             flatten: false, 
@@ -185,62 +187,42 @@ pipeline {
       }
     }
 
-    stage('invalidation') {
+    stage('production API smoke') {
       when { branch 'master' }
-      environment {
-        aws_region = "${aws_region}"
-        cloud_front_distribution_id = "${cloud_front_distribution_id}"
-      }
       steps {
-        withCredentials([
-                usernamePassword(credentialsId: 'aws_build_robot', 
-                passwordVariable: 'secret_key', 
-                usernameVariable: 'access_key')]) {
-          sh '''
-            export AWS_ACCESS_KEY_ID="$access_key"
-            export AWS_SECRET_ACCESS_KEY="$secret_key"
-            export AWS_DEFAULT_REGION="$aws_region"
-            
-            echo "=== start invalidation ==="
-            aws cloudfront create-invalidation --distribution-id ${cloud_front_distribution_id} --paths "/*" || \
-            aws cloudfront create-invalidation --distribution-id ${cloud_front_distribution_id} --paths "/*"
-          '''
-        }
+        sh 'bash .jenkins/check-api.sh "https://$PROD_V2_CF_DOMAIN" "$GIT_COMMIT"'
       }
     }
 
-    stage('cdn77_purge') {
+    stage('production pages') {
       when { branch 'master' }
       environment {
-        cdn77_distribution_id = "${cdn77_distribution_id}"
+        AWS_DEFAULT_REGION = "${aws_region}"
+        AWS_BUCKET_URL = "${pages_bucket_url}"
+        CF_DISTRIBUTION_ID = "${cloud_front_distribution_id}"
       }
       steps {
-        withCredentials([
-                usernamePassword(credentialsId: 'aws_build_robot', 
-                passwordVariable: 'secret_key', 
-                usernameVariable: 'access_key'),
-                string(credentialsId: 'universal-cdn-purge-url', variable: 'cdn_purge_queue_url')]) {
+        sh '''
+          set -eu
+          # Do not publish until the editor uses server-side signing. Never pass a signing key to Vite.
+          if grep -q 'process.env.DOCSERVICE_SECRET' vite.config.ts; then
+            echo 'Production publish blocked: migrate the editor to server-side signing first' >&2
+            exit 1
+          fi
+          docker run --rm -u "$(id -u):$(id -g)" \
+            -e HOME=/tmp -e NODE_OPTIONS=--max-old-space-size=4096 \
+            -e PUBLIC_URL="https://$PROD_V2_CF_DOMAIN" \
+            -v "$PWD":/app -w /app node:24-alpine \
+            sh -c 'npm ci && npm run prerender'
+          test -s dist/index.html && test -s dist/404.html
+        '''
+        withCredentials([usernamePassword(credentialsId: 'aws_build_robot',
+                passwordVariable: 'AWS_SECRET_ACCESS_KEY', usernameVariable: 'AWS_ACCESS_KEY_ID')]) {
           sh '''
-            export AWS_ACCESS_KEY_ID="$access_key"
-            export AWS_SECRET_ACCESS_KEY="$secret_key"
-            export AWS_DEFAULT_REGION="$(echo "$cdn_purge_queue_url" | cut -d. -f2)"
-
-            echo "=== start cdn77 purge ==="
-            aws sqs send-message \
-              --queue-url "$cdn_purge_queue_url" \
-              --message-body "{\\"version\\":1,\\"event\\":\\"${BRANCH_NAME}.deploy.purge_all\\",\\"cdn_id\\":${cdn77_distribution_id},\\"purge_all\\":true}"
+            set -eu
+            test "$(bash .jenkins/verify-prod-target.sh "$CF_DISTRIBUTION_ID")" = "$PROD_V2_CF_DOMAIN"
+            PUBLISH_KEEP_OLD=1 bash scripts/publish.sh
           '''
-        }
-      }
-    }
-  }
-  post {
-    always {
-      script {
-        if (env.BRANCH_NAME == 'master') {
-          build job: 'monitor.24x7.start.stop', 
-            parameters: [string(name: 'monitor_id', value: "${MONITOR_ID}"), 
-            string(name: 'action', value: 'activate')]
         }
       }
     }

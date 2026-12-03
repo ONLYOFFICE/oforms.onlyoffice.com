@@ -14,11 +14,14 @@ aws s3 sync dist "$AWS_BUCKET_URL" --exclude "*" --include "assets/*" \
 
 # Pages: browsers revalidate (ETag, so a 304 when unchanged); CloudFront keeps them
 # until the invalidation below. --delete removes the pages of templates that left the room.
-aws s3 sync dist "$AWS_BUCKET_URL" --delete --exclude "assets/*" \
+page_cleanup=(--delete)
+[[ ${PUBLISH_KEEP_OLD:-0} != 1 ]] || page_cleanup=()
+aws s3 sync dist "$AWS_BUCKET_URL" "${page_cleanup[@]}" --exclude "assets/*" \
   --cache-control "public, max-age=0, must-revalidate, s-maxage=31536000"
 
 # One wildcard path counts as one invalidation (1000 free a month).
 aws cloudfront create-invalidation --distribution-id "$CF_DISTRIBUTION_ID" --paths "/*" >/dev/null
+[[ ${PUBLISH_KEEP_OLD:-0} != 1 ]] || exit 0
 
 # Bundles older than 30 days: no page and no open tab still points at them.
 bucket=${AWS_BUCKET_URL#s3://}

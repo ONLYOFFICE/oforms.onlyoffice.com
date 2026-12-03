@@ -81,6 +81,11 @@ function route(pathname: string): [THandler, string[]?] | null {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
+  if (req.method === "GET" && url.pathname === "/api/healthz") {
+    res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+    res.end(JSON.stringify({ revision: process.env.DEPLOY_REVISION || "" }));
+    return;
+  }
   const match = route(url.pathname.replace(/\/+$/, ""));
   if (!match) {
     res.writeHead(404, { "content-type": "application/json" });
