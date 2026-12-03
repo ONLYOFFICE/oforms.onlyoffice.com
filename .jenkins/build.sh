@@ -104,7 +104,9 @@ log_step "Creating backup: $BACKUP_NAME"
 
 # Archive the folder with date-time stamp
 echo -e "\e[33mArchiving old application folder\e[0m"
-tar -czf "$BACKUP_DIR/$BACKUP_NAME" -C "$APP_DIR" .
+if [[ -d "$APP_DIR" ]]; then
+    tar -czf "$BACKUP_DIR/$BACKUP_NAME" -C "$APP_DIR" .
+fi
 
 # Cleanup other www-cms-marketplace backups to leave only 7 latest
 echo -e "\e[33mCleaning up old backups\e[0m"
@@ -138,7 +140,11 @@ run_app_container() {
 # Recreate every time: docker start would keep the old container's command (npm run start).
 docker rm -f "$APP_NAME" > /dev/null 2>&1
 log_step "Creating container: $APP_NAME (image: $DOCKER_CONTAINER_TAG)"
-run_app_container
+if ! run_app_container; then
+    log_step "ERROR: Failed to start container $APP_NAME."
+    send_telegram_notification "FAILED"
+    exit 1
+fi
 
 # Send success notification
 send_telegram_notification "SUCCESS"

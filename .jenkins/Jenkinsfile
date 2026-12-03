@@ -16,24 +16,28 @@ switch(BRANCH_NAME) {
     public_static_url="https://static-oforms.teamlab.info"
     next_public_main_site_base_domain="https://www.teamlab.info"
     docservice_url="https://asc.docs.teamlab.info"
+    docservice_creds_id="NEXT_PUBLIC_EDITOR_CREDS_TEST"
     pages_bucket_url="s3://content-templates.teamlab.info"
     break
   case "master":
     aws_region="us-west-2"
     awslogs_region = "us-west-2"
     awslogs_group = "/site/www"
-    awslogs_stream = "templates-cms.onlyoffice.com"
-    awslogs_stream_errors = "templates-cms.onlyoffice.com-errors"
+    awslogs_stream = "templates-v2.onlyoffice.com"
+    awslogs_stream_errors = "templates-v2.onlyoffice.com-errors"
     awslogs_enabled = "true"
-    deploy_expose_port = "40002"
-    deploy_app_name = "templates.onlyoffice.com"
+    deploy_expose_port = "40004"
+    deploy_app_name = "templates-v2.onlyoffice.com"
     region="com"
     MONITOR_ID = '58439000014815195'
-    cloud_front_distribution_id="E18Y5OI4JS5NAJ"
+    cloud_front_distribution_id="EXJCTGU4RH29M"
     cdn77_distribution_id="1919473175"
     site_url="https://templates.onlyoffice.com"    
     public_static_url="https://static-oforms.onlyoffice.com"
     next_public_main_site_base_domain="https://www.onlyoffice.com"
+    docservice_url="https://oforms.docs.onlyoffice.com"
+    docservice_creds_id="NEXT_PUBLIC_EDITOR_CREDS"
+    pages_bucket_url="s3://content-templates.onlyoffice.com"
     break
   default:
     println("Branch: ${BRANCH_NAME} do not for deploy.")
@@ -51,7 +55,7 @@ pipeline {
   }
   stages {
     stage('stop_monitor') {
-      when { branch 'master' }
+      when { branch 'oldmaster' }
       steps {
         build job: 'monitor.24x7.start.stop', 
           parameters: [string(name: 'monitor_id', value: "${MONITOR_ID}"), 
@@ -128,8 +132,7 @@ pipeline {
           transfers: [sshTransfer(cleanRemote: false, 
             excludes: '', 
             execCommand: """
-              sudo bash "/home/ubuntu/deploy/.jenkins/${env.deploy_app_name}_build.sh" \
-                  2>&1 | tee -a "/home/ubuntu/deploy/${env.deploy_app_name}_deploy.log"
+              bash -o pipefail -c 'sudo bash "/home/ubuntu/deploy/.jenkins/${env.deploy_app_name}_build.sh" 2>&1 | tee -a "/home/ubuntu/deploy/${env.deploy_app_name}_deploy.log"'
             """, 
             execTimeout: 1200000, 
             flatten: false, 
@@ -148,7 +151,11 @@ pipeline {
 
     // The prerendered pages to the bucket behind CloudFront; publish.sh invalidates it.
     stage('pages') {
-      when { branch 'develop' }
+      when {         
+        anyOf 
+        { branch 'develop'; 
+          branch 'master' }
+      }
       environment {
         aws_region = "${aws_region}"
         site_url = "${site_url}"
@@ -158,7 +165,7 @@ pipeline {
         cloud_front_distribution_id = "${cloud_front_distribution_id}"
       }
       steps {
-        withCredentials([usernamePassword(credentialsId: 'NEXT_PUBLIC_EDITOR_CREDS_TEST',
+        withCredentials([usernamePassword(credentialsId: "${docservice_creds_id}",
                 passwordVariable: 'DOCSERVICE_SECRET',
                 usernameVariable: 'editor_api_url'),
                 usernamePassword(credentialsId: 'aws_build_robot',
@@ -210,7 +217,7 @@ pipeline {
     }
 
     stage('cdn77_purge') {
-      when { branch 'master' }
+      when { branch 'oldmaster' }
       environment {
         cdn77_distribution_id = "${cdn77_distribution_id}"
       }
@@ -237,7 +244,7 @@ pipeline {
   post {
     always {
       script {
-        if (env.BRANCH_NAME == 'master') {
+        if (env.BRANCH_NAME == 'oldmaster') {
           build job: 'monitor.24x7.start.stop', 
             parameters: [string(name: 'monitor_id', value: "${MONITOR_ID}"), 
             string(name: 'action', value: 'activate')]
