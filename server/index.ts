@@ -34,68 +34,45 @@
  */
 
 /**
- * The API that outlives the Next site: what installed clients and Document Server
- * call. Plain `node:http`; the pages are static files and never come here.
+ * The Lambda's handler as a plain `node:http` server, for running it locally and for
+ * a host that still runs the API in a container instead of the Lambda. There it also
+ * answers what cloudfront/api-request.js answers in front of the Lambda.
  *
- *   /dashboard/api/oforms          Desktop 9.0–9.4 (Strapi v4 shape)
- *   /dashboard/v2/api/*            DocSpace 4.0 (Strapi v5 shape)
- *   /api/strapi/*                  the same, by its own name
- *   /api/forms                     the website's catalog view
- *   /api/upload                    DocSpace's "Submit to gallery"
- *   /api/editor-callback           Document Server, after a fill-only session
- *
- * The handlers were the Next site's (`src/pages/api`), moved here unchanged when it
- * was retired; `http.ts` gives them the request and response they were written for.
- *
- * Env: PORT (default 30000), TEMPLATES_URL (the bucket; default
- * https://static-oforms.onlyoffice.com), PUBLIC_URL (the site's origin, for
- * the upload answer).
+ * Env: PORT (default 30000), TEMPLATES_URL, PUBLIC_URL (the site's origin, for the
+ * upload answer); read from server/.env when present.
  */
 import http from "node:http";
-import forms from "./pages/api/forms";
-import strapi from "./pages/api/strapi/[...path]";
-import upload from "./pages/api/upload";
-import editorCallback from "./pages/api/editor-callback";
-import { clearLocaleCaches } from "./lib/api/cacheByLocale";
-import { adapt, type THandler } from "./http";
+import { handler } from "./lambda";
 
-// The handlers keep each catalog in memory until cleared. The Next site cleared it
-// only on /api/revalidate, which nothing called, and served a version the bucket
-// had replaced a day before. Re-reading every 10 minutes is 9
-// fetches, and a sync reaches old Desktop and DocSpace within that.
-const REFRESH_MS = 10 * 60 * 1000;
-setInterval(clearLocaleCaches, REFRESH_MS).unref();
+const site = (process.env.PUBLIC_URL || "").replace(/\/+$/, "");
 
-// next.config.js's rewrites, and the routes behind them.
-function route(pathname: string): [THandler, string[]?] | null {
-  if (pathname === "/dashboard/api/oforms") return [strapi, ["v4", "oforms"]];
-  const strapiPath = pathname.match(
-    /^\/(?:dashboard\/v2\/api|api\/strapi)\/(.+)$/,
-  );
-  if (strapiPath) return [strapi, strapiPath[1].split("/").filter(Boolean)];
-  if (pathname === "/api/forms") return [forms];
-  if (pathname === "/api/upload") return [upload];
-  if (pathname === "/api/editor-callback") return [editorCallback];
-  return null;
-}
+const POSTS: Record<string, [string, string]> = {
+  "/api/upload": ["text/html; charset=utf-8", `${site}/form-submit`],
+  "/api/editor-callback": ["application/json; charset=utf-8", '{"error":0}'],
+};
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
-  const match = route(url.pathname.replace(/\/+$/, ""));
-  if (!match) {
-    res.writeHead(404, { "content-type": "application/json" });
-    res.end(JSON.stringify({ error: "Not found" }));
+  const method = req.method ?? "GET";
+  const post = POSTS[url.pathname.replace(/\/+$/, "")];
+  // Read to the end, so an upload is not cut off mid-request.
+  for await (const _ of req);
+  if (post) {
+    if (method === "POST") {
+      res.writeHead(200, { "content-type": post[0] }).end(post[1]);
+    } else {
+      res
+        .writeHead(405, { "content-type": "application/json", allow: "POST" })
+        .end('{"error":"Method not allowed"}');
+    }
     return;
   }
-  const [handler, path] = match;
-  try {
-    await adapt(handler, req, res, url, path);
-  } catch (error) {
-    console.error("[api]", url.pathname, error);
-    if (!res.headersSent)
-      res.writeHead(500, { "content-type": "application/json" });
-    res.end(JSON.stringify({ error: "Internal error" }));
-  }
+  const result = await handler({
+    rawPath: url.pathname,
+    rawQueryString: url.search.slice(1),
+    requestContext: { http: { method } },
+  });
+  res.writeHead(result.statusCode, result.headers).end(result.body);
 });
 
 const port = Number(process.env.PORT) || 30000;

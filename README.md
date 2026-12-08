@@ -26,8 +26,9 @@ The [templates.onlyoffice.com](https://templates.onlyoffice.com) website hosts t
 One static app (Vite + React 19 + TypeScript) serves templates.onlyoffice.com, opened
 directly, and the catalog that ONLYOFFICE Desktop's start page loads in an iframe, so
 it ships without a desktop release. Every page is prerendered at build time, and the
-daily DocSpace sync rebuilds them all. A small Node service (`server/`) answers the
-API that installed Desktop and DocSpace versions and Document Server still call.
+daily DocSpace sync rebuilds them all. A Lambda (`server/`) and a CloudFront Function
+answer the API that installed Desktop and DocSpace versions and Document Server still
+call.
 `public/` holds the strings, images and fonts. It replaced a Next.js site.
 
 ## Develop
@@ -134,30 +135,36 @@ in `index.html`, so no request is needed to learn it. The deploy stamps the
 newest catalog's upload time (`DATA_TIME`), and each sync rewrites that
 tag in the deployed `index.html`; a local build stamps its own time.
 
-## API service
+## API
 
-`server/` is the API that outlived the Next site: what installed clients and Document
-Server call. Plain `node:http`, one bundled file (`npm run build:server` →
-`dist-server/index.js` built by esbuild, ~47 KB, no dependencies; `npm run server` runs it).
+What installed clients and Document Server still call, behind the site's CloudFront:
 
-| Route | Caller |
-|---|---|
-| `/dashboard/api/oforms` | Desktop 9.0–9.4 (Strapi v4 shape) |
-| `/dashboard/v2/api/*`, `/api/strapi/*` | DocSpace 4.0 (Strapi v5 shape) |
-| `/api/forms` | the website's catalog view |
-| `/api/upload` | DocSpace "Submit to gallery" |
-| `/api/editor-callback` | Document Server, after a fill-only session |
+| Route | Caller | Answered by |
+|---|---|---|
+| `/dashboard/api/oforms` | Desktop 9.0–9.4 (Strapi v4 shape) | Lambda |
+| `/dashboard/v2/api/*`, `/api/strapi/*` | DocSpace 4.0 (Strapi v5 shape) | Lambda |
+| `/api/upload` | DocSpace "Submit to gallery" | CloudFront Function |
+| `/api/editor-callback` | Document Server, after a fill-only session | CloudFront Function |
 
-The handlers are the Next site's (`src/pages/api`), moved here unchanged when it was
-retired; `server/http.ts` gives them the request and response they were written
-for, so the answers match the Next site's byte for byte. The catalogs are re-read
-every 10 minutes. Env: `PORT` (30000), `TEMPLATES_URL` (the bucket; default
-`https://static-oforms.onlyoffice.com`), `PUBLIC_URL` (for the upload
-answer), read from `server/.env` when present.
+`server/lambda.ts` is the Lambda (Function URL, Node 22): it answers the Strapi routes
+from the catalogs in the bucket, re-read every 10 minutes, with the Next site's
+answers byte for byte. `npm run build:lambda` bundles it into `dist-server/index.mjs`
+(~25 KB, no dependencies; handler `index.handler`). Env: `TEMPLATES_URL` (the bucket;
+default `https://static-oforms.onlyoffice.com`).
 
-Deployed by Jenkins (`.jenkins/`) as the Next site was: `npm ci && npm run
-build:server` builds it and `npm run server` runs it on port 30000 in
-`node:24-alpine`.
+`cloudfront/api-request.js` is the viewer-request function on the `/api/*` behavior:
+it answers the two POSTs, whose answers never change, so they never reach the
+Lambda, whose origin access control would want a signed body and whose payload limit
+is 6 MB.
+
+The Lambda, its Function URL and origin access control and the CloudFront Function
+are defined in the private infrastructure repository; the CloudFront behaviors
+are set by hand. On `develop`, Jenkins (`.jenkins/`) builds the bundle and updates the
+Lambda's code (`aws lambda update-function-code`). `master` still runs the same handler
+as a container: `server/index.ts` serves it with `node:http` and answers the two POSTs
+itself (`npm run build:server`, then `npm run server` on port 30000; env `PORT`,
+`TEMPLATES_URL`, `PUBLIC_URL` for the upload answer, read from `server/.env` when
+present). It also runs the API locally.
 
 ## Deploy
 
@@ -177,7 +184,7 @@ canonicals and the sitemap; only `templates.onlyoffice.com` gets an indexable
   at the edge or open in a tab still need their bundle; older than 30 days are
   pruned), pages `max-age=0, must-revalidate, s-maxage=31536000`, pages of removed
   templates deleted, CloudFront invalidated (`/*`).
-- **templates.teamlab.info**: Jenkins on `develop`, after the API service: the same
+- **templates.teamlab.info**: Jenkins on `develop`, after the API Lambda: the same
   prerender (in `node:24-alpine`, against `asc.docs.teamlab.info` with the secret of
   `NEXT_PUBLIC_EDITOR_CREDS_TEST`) and `scripts/publish.sh` to
   `s3://content-templates.teamlab.info`, CloudFront `E3OQ4LKWZZXBRX`.
@@ -188,7 +195,7 @@ canonicals and the sitemap; only `templates.onlyoffice.com` gets an indexable
 - **CloudFront, once**: attach `cloudfront/viewer-request.js` as a viewer-request
   function on the default behavior (it maps `/x` to `/x/index.html`, removes trailing
   slashes, and redirects the website's old paths), route `/api/*` and `/dashboard/*`
-  to the API service, and set a custom error
+  to the API (see "API"), and set a custom error
   response for 403 and 404 that serves `/404.html` with status 404.
 - Workflow settings: `DOCSERVICE_URL` (variable) and `DOCSERVICE_SECRET`
   (secret, though it ends up in the bundle; see "Opened directly").
