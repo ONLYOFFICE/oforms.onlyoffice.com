@@ -36,7 +36,8 @@
 /**
  * The catalogs the DocSpace sync writes to the bucket, `data/<locale>.json`, and the
  * URLs of their files and cards. A warm Lambda keeps each catalog for REFRESH_MS, so a
- * sync reaches old Desktop and DocSpace within that.
+ * sync reaches old Desktop and DocSpace within that, and keeps serving it while the
+ * bucket cannot be read.
  */
 
 import { extOf, type IRoomRecord, type ITemplate } from "../src/types";
@@ -65,29 +66,66 @@ export const fileName = (template: ITemplate) =>
 export const cardUrl = ({ path, pages, version }: ITemplate) =>
   pages > 0 ? `${ROOT}/images/${stemOf(path)}.card.webp?v=${version}` : "";
 
-const cache = new Map<
+// While a refresh fails, the last catalog is served and the refresh retried this often.
+const RETRY_MS = 60 * 1000;
+
+// Under the Lambda's own timeout, so a slow bucket gives an answer, not a timeout.
+const FETCH_TIMEOUT_MS = 5000;
+
+// The last catalog each locale loaded, kept to answer while the bucket fails.
+const loaded = new Map<
+  string,
+  { templates: ITemplate[]; etag: string | null }
+>();
+
+const loads = new Map<
   string,
   { at: number; templates: Promise<ITemplate[]> }
 >();
 
-async function fetchCatalog(locale: string): Promise<ITemplate[]> {
-  // Catalogs are uploaded immutable and the CDN keys on the query string, so only a
-  // fresh one reaches the latest upload.
-  const res = await fetch(`${ROOT}/data/${locale}.json?t=${Date.now()}`);
-  if (!res.ok) throw new Error(`${locale}.json: HTTP ${res.status}`);
-  const records: IRoomRecord[] = await res.json();
-  return records.filter((record): record is ITemplate => !!record.meta);
+async function fetchCatalog(
+  locale: string,
+): Promise<{ templates: ITemplate[]; stale: boolean }> {
+  const last = loaded.get(locale);
+  try {
+    // Catalogs are uploaded immutable and the CDN keys on the query string, so only a
+    // fresh one reaches the latest upload. The ETag spares downloading an unchanged one.
+    const res = await fetch(`${ROOT}/data/${locale}.json?t=${Date.now()}`, {
+      headers: last?.etag ? { "if-none-match": last.etag } : {},
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (res.status === 304 && last)
+      return { templates: last.templates, stale: false };
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const records: IRoomRecord[] = await res.json();
+    const templates = records.filter(
+      (record): record is ITemplate => !!record.meta,
+    );
+    loaded.set(locale, { templates, etag: res.headers.get("etag") });
+    return { templates, stale: false };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    if (!last) throw new Error(`${locale}.json: ${reason}`);
+    console.warn(`[catalog] ${locale}.json: ${reason}; serving the last one`);
+    return { templates: last.templates, stale: true };
+  }
 }
 
-// A failed load is dropped at once, so the next request tries again.
+// A load with nothing to fall back on is dropped at once, so the next request tries
+// again; one that fell back is retried after RETRY_MS.
 export function getCatalog(locale: string): Promise<ITemplate[]> {
-  const cached = cache.get(locale);
+  const cached = loads.get(locale);
   if (cached && Date.now() - cached.at < REFRESH_MS) return cached.templates;
-  const templates = fetchCatalog(locale);
-  const entry = { at: Date.now(), templates };
-  cache.set(locale, entry);
-  templates.catch(() => {
-    if (cache.get(locale) === entry) cache.delete(locale);
-  });
-  return templates;
+  const load = fetchCatalog(locale);
+  const entry = { at: Date.now(), templates: load.then((r) => r.templates) };
+  loads.set(locale, entry);
+  load.then(
+    ({ stale }) => {
+      if (stale) entry.at = Date.now() - REFRESH_MS + RETRY_MS;
+    },
+    () => {
+      if (loads.get(locale) === entry) loads.delete(locale);
+    },
+  );
+  return entry.templates;
 }

@@ -46,9 +46,18 @@ import { handler } from "./lambda";
 
 const site = (process.env.PUBLIC_URL || "").replace(/\/+$/, "");
 
-const POSTS: Record<string, [string, string]> = {
-  "/api/upload": ["text/html; charset=utf-8", `${site}/form-submit`],
-  "/api/editor-callback": ["application/json; charset=utf-8", '{"error":0}'],
+// Content type, answer, and the answer to any other method: as api-request.js gives them.
+const POSTS: Record<string, [string, string, string]> = {
+  "/api/upload": [
+    "text/html; charset=utf-8",
+    `${site}/form-submit`,
+    '{"error":"Method not allowed"}',
+  ],
+  "/api/editor-callback": [
+    "application/json; charset=utf-8",
+    '{"error":0}',
+    '{"error":1}',
+  ],
 };
 
 const server = http.createServer(async (req, res) => {
@@ -62,8 +71,11 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "content-type": post[0] }).end(post[1]);
     } else {
       res
-        .writeHead(405, { "content-type": "application/json", allow: "POST" })
-        .end('{"error":"Method not allowed"}');
+        .writeHead(405, {
+          "content-type": "application/json; charset=utf-8",
+          allow: "POST",
+        })
+        .end(post[2]);
     }
     return;
   }

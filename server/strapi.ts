@@ -209,9 +209,13 @@ async function oforms(query: URLSearchParams) {
   let templates: ITemplate[] = [];
   const id = Number(single(query, "filters[id][$eq]"));
   if (id) {
-    // The server asks with locale=*.
-    const all = await Promise.all(LOCALES.map(getCatalog));
-    templates = all.flat().filter((template) => template.id === id);
+    // The server asks with locale=*. Only English failing fails the answer: another
+    // locale that cannot be read just has no match.
+    const all = await Promise.allSettled(LOCALES.map(getCatalog));
+    if (all[0].status === "rejected") throw all[0].reason;
+    templates = all
+      .flatMap((result) => (result.status === "fulfilled" ? result.value : []))
+      .filter((template) => template.id === id);
   } else if (locale) {
     const search = normalizeSearch(single(query, SEARCH), locale);
     templates = filterTemplates(await getCatalog(locale), {
