@@ -12,10 +12,10 @@ switch(BRANCH_NAME) {
     deploy_app_name = "templates.teamlab.info"
     region="info"
     // Every distribution in front of the pages bucket, space-separated: publish.sh
-    // invalidates each. While the Terraform one (templates-next.teamlab.info) is tested,
-    // append its ID from `terraform output distribution_id`; drop E3OQ4LKWZZXBRX after
-    // the switch.
-    cloud_front_distribution_id="E3OQ4LKWZZXBRX"
+    // invalidates each. E3OQ4LKWZZXBRX serves templates.teamlab.info until the switch;
+    // E33RUVWC56B6RJ is the Terraform one (templates_onlyoffice), tested at
+    // templates-next.teamlab.info. Drop E3OQ4LKWZZXBRX after the switch.
+    cloud_front_distribution_id="E3OQ4LKWZZXBRX E33RUVWC56B6RJ"
     site_url="https://templates.teamlab.info"
     public_static_url="https://static-oforms.teamlab.info"
     next_public_main_site_base_domain="https://www.teamlab.info"
