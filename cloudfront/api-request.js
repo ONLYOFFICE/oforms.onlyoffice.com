@@ -30,25 +30,69 @@ function reply(statusCode, contentType, body, headers) {
   };
 }
 
-// Unreserved characters, "+" (a space in a form query) and valid %XX escapes stay as
-// they are; every other character becomes its UTF-8 %XX.
+// CloudFront Functions cap the instructions a request may run, and their regex steps
+// apart: a test per character ran past the one, a loop over each character past the
+// other, on a DocSpace query of some 950 characters. So the work is native: each
+// "+"-separated part (a "+" is a space in a form query, %2B a plus) is decoded and
+// encoded again, which hands the Lambda the same key or value. Only a part that will
+// not decode or encode (a stray "%", half a surrogate pair) goes through the loop.
 function encode(text) {
+  var parts = text.split("+");
+  for (var i = 0; i < parts.length; i++) {
+    try {
+      parts[i] = encodeURIComponent(decodeURIComponent(parts[i]));
+    } catch (e) {
+      parts[i] = encodeSlowly(parts[i]);
+    }
+  }
+  return parts.join("+");
+}
+
+// Characters a Function URL takes raw, by code: the unreserved ones, "+" (a space in
+// a form query) and the few others it accepts.
+var SAFE = [];
+(function () {
+  var chars =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~+!*'(),:@";
+  for (var i = 0; i < chars.length; i++) SAFE[chars.charCodeAt(i)] = true;
+})();
+
+var HEX = "0123456789ABCDEF";
+
+function isHex(code) {
+  return (
+    (code >= 48 && code <= 57) ||
+    (code >= 65 && code <= 70) ||
+    (code >= 97 && code <= 102)
+  );
+}
+
+// Safe characters and valid %XX escapes stay as they are; every other character
+// becomes its UTF-8 %XX. No regular expressions, for the same cap.
+function encodeSlowly(text) {
   var out = "";
   for (var i = 0; i < text.length; i++) {
-    var ch = text.charAt(i);
     var code = text.charCodeAt(i);
-    if (/[A-Za-z0-9\-._~+]/.test(ch)) {
-      out += ch;
-    } else if (ch === "%" && /^[0-9A-Fa-f]{2}$/.test(text.substr(i + 1, 2))) {
-      out += ch;
+    if (SAFE[code]) {
+      out += text.charAt(i);
+    } else if (
+      code === 37 &&
+      isHex(text.charCodeAt(i + 1)) &&
+      isHex(text.charCodeAt(i + 2))
+    ) {
+      out += text.substr(i, 3);
+      i += 2;
     } else if (code < 128) {
-      out += (code < 16 ? "%0" : "%") + code.toString(16).toUpperCase();
-    } else {
-      try {
-        out += encodeURIComponent(ch);
-      } catch (e) {
-        // Half of a surrogate pair: nothing a key or value can be read as.
+      out += "%" + HEX.charAt(code >> 4) + HEX.charAt(code & 15);
+    } else if (code >= 0xd800 && code <= 0xdbff) {
+      var low = text.charCodeAt(i + 1);
+      // Half of a surrogate pair alone is nothing a key or value can be read as.
+      if (low >= 0xdc00 && low <= 0xdfff) {
+        out += encodeURIComponent(text.substr(i, 2));
+        i += 1;
       }
+    } else if (code < 0xdc00 || code > 0xdfff) {
+      out += encodeURIComponent(text.charAt(i));
     }
   }
   return out;
@@ -73,7 +117,10 @@ function encodeQuery(querystring) {
 
 function handler(event) {
   var request = event.request;
-  var uri = request.uri.replace(/\/+$/, "");
+  var uri = request.uri;
+  while (uri.length > 1 && uri.charAt(uri.length - 1) === "/") {
+    uri = uri.slice(0, -1);
+  }
   var post = request.method === "POST";
   var json = "application/json; charset=utf-8";
 
