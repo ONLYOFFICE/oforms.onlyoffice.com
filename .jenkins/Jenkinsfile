@@ -11,12 +11,19 @@ switch(BRANCH_NAME) {
     deploy_expose_port = "40002"
     deploy_app_name = "templates.teamlab.info"
     region="info"
-    cloud_front_distribution_id="E3OQ4LKWZZXBRX"
-    site_url="https://templates.teamlab.info"   
+    // Every distribution in front of the pages bucket, space-separated: publish.sh
+    // invalidates each. E3OQ4LKWZZXBRX serves templates.teamlab.info until the switch;
+    // E33RUVWC56B6RJ is the Terraform one (templates_onlyoffice), tested at
+    // templates-next.teamlab.info. Drop E3OQ4LKWZZXBRX after the switch.
+    cloud_front_distribution_id="E3OQ4LKWZZXBRX E33RUVWC56B6RJ"
+    site_url="https://templates.teamlab.info"
     public_static_url="https://static-oforms.teamlab.info"
     next_public_main_site_base_domain="https://www.teamlab.info"
     docservice_url="https://asc.docs.teamlab.info"
     pages_bucket_url="s3://content-templates.teamlab.info"
+    // The API Lambda behind /api/* and /dashboard/*; the infrastructure repo creates it.
+    api_function_name="templates-teamlab-info-api"
+    api_region="us-east-1"
     break
   case "master":
     aws_region="us-west-2"
@@ -59,11 +66,9 @@ pipeline {
       }    
     }
     
+    // The API service in a container, until master moves to the Lambda as develop has.
     stage('deploy') {
-      when { 
-        anyOf { branch 'develop'; 
-                branch 'master' }
-      }
+      when { branch 'master' }
       environment {
         awslogs_region = "${awslogs_region}"
         awslogs_group = "${awslogs_group}"
@@ -181,6 +186,41 @@ pipeline {
             AWS_BUCKET_URL="$pages_bucket_url" CF_DISTRIBUTION_ID="$cloud_front_distribution_id" \
               bash scripts/publish.sh
           '''
+        }
+      }
+    }
+
+    // The API (server/lambda.ts) as the code of its Lambda. Root in the container for
+    // apk; the files it leaves are handed back to the workspace's owner. After the
+    // pages and unstable on failure, so a Lambda that is missing or cannot be updated
+    // never holds the pages back.
+    stage('api') {
+      when { branch 'develop' }
+      environment {
+        api_function_name = "${api_function_name}"
+        api_region = "${api_region}"
+      }
+      steps {
+        catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+          withCredentials([usernamePassword(credentialsId: 'aws_build_robot',
+                  passwordVariable: 'secret_key',
+                  usernameVariable: 'access_key')]) {
+            sh '''
+              rm -f api-lambda.zip
+              docker run --rm -v "$PWD":/app -w /app node:24-alpine sh -c "\
+                apk add --no-cache zip >/dev/null && \
+                npm ci && npm run build:lambda && \
+                (cd dist-server && zip -q -X ../api-lambda.zip index.mjs); \
+                status=\\$?; chown -R $(id -u):$(id -g) node_modules dist-server api-lambda.zip 2>/dev/null; exit \\$status"
+
+              export AWS_ACCESS_KEY_ID="$access_key"
+              export AWS_SECRET_ACCESS_KEY="$secret_key"
+              export AWS_DEFAULT_REGION="$api_region"
+              aws lambda update-function-code --function-name "$api_function_name" \
+                --zip-file fileb://api-lambda.zip --query LastUpdateStatus --output text
+              aws lambda wait function-updated-v2 --function-name "$api_function_name"
+            '''
+          }
         }
       }
     }
