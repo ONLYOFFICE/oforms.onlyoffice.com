@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "build:ssr": "vite build --ssr src/entry-server.tsx --outDir dist-ssr",
     "prerender": "npm run build && npm run build:ssr && node scripts/prerender.mjs",
-    "build:lambda": "tsc --noEmit -p server && esbuild server/lambda.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist-server/index.mjs",
+    "build:lambda": "tsc --noEmit -p server && esbuild server/lambda.ts --bundle --platform=node --format=esm --target=node24 --outfile=dist-server/index.mjs",
     "build:server": "tsc --noEmit -p server && esbuild server/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist-server/index.js",
     "server": "node --env-file-if-exists=server/.env dist-server/index.js",
     "preview": "vite preview",

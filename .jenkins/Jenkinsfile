@@ -11,8 +11,12 @@ switch(BRANCH_NAME) {
     deploy_expose_port = "40002"
     deploy_app_name = "templates.teamlab.info"
     region="info"
+    // Every distribution in front of the pages bucket, space-separated: publish.sh
+    // invalidates each. While the Terraform one (templates-next.teamlab.info) is tested,
+    // append its ID from `terraform output distribution_id`; drop E3OQ4LKWZZXBRX after
+    // the switch.
     cloud_front_distribution_id="E3OQ4LKWZZXBRX"
-    site_url="https://templates.teamlab.info"   
+    site_url="https://templates.teamlab.info"
     public_static_url="https://static-oforms.teamlab.info"
     next_public_main_site_base_domain="https://www.teamlab.info"
     docservice_url="https://asc.docs.teamlab.info"

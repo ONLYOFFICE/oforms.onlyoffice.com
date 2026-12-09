@@ -3,6 +3,9 @@
 # and by the DocSpace sync, which rebuilds every page after new catalogs land.
 #
 #   AWS_BUCKET_URL=s3://bucket CF_DISTRIBUTION_ID=… scripts/publish.sh
+#
+# CF_DISTRIBUTION_ID may list several IDs, space-separated: every distribution in
+# front of the bucket, as when a new one is tested beside the live one.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${AWS_BUCKET_URL:?}" "${CF_DISTRIBUTION_ID:?}"
@@ -18,7 +21,9 @@ aws s3 sync dist "$AWS_BUCKET_URL" --delete --exclude "assets/*" \
   --cache-control "public, max-age=0, must-revalidate, s-maxage=31536000"
 
 # One wildcard path counts as one invalidation (1000 free a month).
-aws cloudfront create-invalidation --distribution-id "$CF_DISTRIBUTION_ID" --paths "/*" >/dev/null
+for distribution in $CF_DISTRIBUTION_ID; do
+  aws cloudfront create-invalidation --distribution-id "$distribution" --paths "/*" >/dev/null
+done
 
 # Bundles older than 30 days: no page and no open tab still points at them.
 bucket=${AWS_BUCKET_URL#s3://}

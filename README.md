@@ -146,9 +146,11 @@ What installed clients and Document Server still call, behind the site's CloudFr
 | `/api/upload` | DocSpace "Submit to gallery" | CloudFront Function |
 | `/api/editor-callback` | Document Server, after a fill-only session | CloudFront Function |
 
-`server/lambda.ts` is the Lambda (Function URL, Node 22): it answers the Strapi routes
+`server/lambda.ts` is the Lambda (Function URL, Node 24): it answers the Strapi routes
 from the catalogs in the bucket, re-read every 10 minutes, with the Next site's
-answers byte for byte. `npm run build:lambda` bundles it into `dist-server/index.mjs`
+answers byte for byte. Answers carry Strapi's 3-day `Cache-Control` for the clients,
+but CloudFront keeps them 10 minutes at most, so a sync reaches old Desktop and
+DocSpace within 20. `npm run build:lambda` bundles it into `dist-server/index.mjs`
 (~25 KB, no dependencies; handler `index.handler`). Env: `TEMPLATES_URL` (the bucket;
 default `https://static-oforms.onlyoffice.com`).
 
@@ -157,9 +159,10 @@ it answers the two POSTs, whose answers never change, so they never reach the
 Lambda, whose origin access control would want a signed body and whose payload limit
 is 6 MB.
 
-The Lambda, its Function URL and origin access control and the CloudFront Function
-are defined in the private infrastructure repository; the CloudFront behaviors
-are set by hand. On `develop`, Jenkins (`.jenkins/`) builds the bundle and updates the
+The Lambda, its Function URL and origin access control, both CloudFront Functions
+and, for templates.teamlab.info, the whole distribution are defined in the private
+infrastructure repository (`templates_onlyoffice`), which publishes
+`cloudfront/*.js` from a pinned commit of this repository. On `develop`, Jenkins (`.jenkins/`) builds the bundle and updates the
 Lambda's code (`aws lambda update-function-code`). `master` still runs the same handler
 as a container: `server/index.ts` serves it with `node:http` and answers the two POSTs
 itself (`npm run build:server`, then `npm run server` on port 30000; env `PORT`,
@@ -187,16 +190,20 @@ canonicals and the sitemap; only `templates.onlyoffice.com` gets an indexable
 - **templates.teamlab.info**: Jenkins on `develop`, after the API Lambda: the same
   prerender (in `node:24-alpine`, against `asc.docs.teamlab.info` with the secret of
   `NEXT_PUBLIC_EDITOR_CREDS_TEST`) and `scripts/publish.sh` to
-  `s3://content-templates.teamlab.info`, CloudFront `E3OQ4LKWZZXBRX`.
+  `s3://content-templates.teamlab.info`, invalidating every distribution in
+  `cloud_front_distribution_id` (`E3OQ4LKWZZXBRX`, plus the Terraform one while it is
+  tested beside it). `CF_DISTRIBUTION_ID` of `publish.sh` takes several IDs,
+  space-separated.
 - **Templates**: `.github/workflows/sync-docspace.yml`: the DocSpace room to
   `files/`, `images/` and `data/` in the bucket, then the same prerender and publish,
   since every page carries catalog data. Daily from `master`, or by hand (a dry run
   by default).
-- **CloudFront, once**: attach `cloudfront/viewer-request.js` as a viewer-request
-  function on the default behavior (it maps `/x` to `/x/index.html`, removes trailing
-  slashes, and redirects the website's old paths), route `/api/*` and `/dashboard/*`
-  to the API (see "API"), and set a custom error
-  response for 403 and 404 that serves `/404.html` with status 404.
+- **CloudFront**: `cloudfront/viewer-request.js` is the viewer-request function of the
+  default behavior (it maps `/x` to `/x/index.html`, removes trailing slashes, and
+  redirects the website's old paths), `/api/*` and `/dashboard/*` go to the API (see
+  "API"), and 403 and 404 serve `/404.html` with status 404. For templates.teamlab.info
+  the infrastructure repository sets all of it; production's distribution is still
+  set by hand.
 - Workflow settings: `DOCSERVICE_URL` (variable) and `DOCSERVICE_SECRET`
   (secret, though it ends up in the bundle; see "Opened directly").
 
