@@ -148,8 +148,11 @@ function editorConfig(template: ITemplate, locale: Locale, site: string) {
   };
 }
 
+const isLocale = (value: string | null): value is Locale =>
+  !!value && (LOCALES as readonly string[]).includes(value);
+
 const locale = (value: string | null): Locale | null =>
-  value && LOCALES.includes(value) ? (value as Locale) : null;
+  isLocale(value) ? value : null;
 
 /**
  * The signed config for ?filename=<slug>&lang=<template's language>&locale=<editor's
