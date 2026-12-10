@@ -181,14 +181,14 @@ is 6 MB. On everything else it sets `x-site-origin` from Host, which the Lambda 
 not get.
 
 The Lambda, its Function URL and origin access control, both CloudFront Functions
-and, for templates.teamlab.info, the whole distribution are defined in the private
-infrastructure repository (`templates_onlyoffice`), which publishes
-`cloudfront/*.js` from a pinned commit of this repository. On `develop`, Jenkins (`.jenkins/`) builds the bundle and updates the
-Lambda's code (`aws lambda update-function-code`). `master` still runs the same handler
-as a container: `server/index.ts` serves it with `node:http` and answers the two POSTs
-itself (`npm run build:server`, then `npm run server` on port 30000; env `PORT`,
-`TEMPLATES_URL`, `PUBLIC_URL` for the upload answer and the editor's callback, read
-from `server/.env` when present). It also runs the API locally.
+and the whole distribution of each stand are defined in the private infrastructure
+repository (`templates_onlyoffice`), which publishes `cloudfront/*.js` from a pinned
+commit of this repository. On `develop` and `master`, Jenkins (`.jenkins/`) builds the
+bundle and updates the Lambda's code (`aws lambda update-function-code`).
+`server/index.ts` serves the same handler with `node:http` and answers the two POSTs
+itself, to run the API locally (`npm run build:server`, then `npm run server` on port
+30000; env `PORT`, `TEMPLATES_URL`, `PUBLIC_URL` for the upload answer and the
+editor's callback, read from `server/.env` when present).
 
 ## Deploy
 
@@ -203,18 +203,20 @@ each with the website's title, description, canonical and hreflang. ~3,500 pages
 canonicals and the sitemap; only `templates.onlyoffice.com` gets an indexable
 `robots.txt`), `DATA_DIR` (read catalogs from disk, for tests).
 
-- **Production**: `.github/workflows/deploy-embed.yml`, by hand. Prerender, then
-  `scripts/publish.sh`: assets immutable and never deleted on upload (pages cached
-  at the edge or open in a tab still need their bundle; older than 30 days are
-  pruned), pages `max-age=0, must-revalidate, s-maxage=31536000`, pages of removed
-  templates deleted, CloudFront invalidated (`/*`).
-- **templates.teamlab.info**: Jenkins on `develop`, after the API Lambda: the same
-  prerender (in `node:24-alpine`, with the editor on `asc.docs.teamlab.info`; its
-  secret is the API's) and `scripts/publish.sh` to
-  `s3://content-templates.teamlab.info`, invalidating every distribution in
-  `cloud_front_distribution_id` (`E3OQ4LKWZZXBRX`, plus the Terraform one while it is
-  tested beside it). `CF_DISTRIBUTION_ID` of `publish.sh` takes several IDs,
-  space-separated.
+- **Jenkins** (`.jenkins/Jenkinsfile`), on `develop` and `master`: prerender in
+  `node:24-alpine`, then `scripts/publish.sh`: assets immutable and never deleted on
+  upload (pages cached at the edge or open in a tab still need their bundle; older
+  than 30 days are pruned), pages `max-age=0, must-revalidate, s-maxage=31536000`,
+  pages of removed templates deleted, every distribution in
+  `cloud_front_distribution_id` invalidated (`/*`; `CF_DISTRIBUTION_ID` of
+  `publish.sh` takes several IDs, space-separated). Then the API Lambda, then a CDN77
+  purge where `cdn77_distribution_id` is set. The build needs no Document Server
+  secret: each stand's Lambda signs the editor's config (see "API").
+  - `develop` → templates.teamlab.info: `s3://content-templates.teamlab.info`, editor
+    on `asc.docs.teamlab.info`.
+  - `master` → templates.onlyoffice.com: `s3://content-templates.onlyoffice.com`, editor
+    on `oforms.docs.onlyoffice.com`. Until the switch the live site is the Next app on
+    EC2 behind `E18Y5OI4JS5NAJ` and CDN77; the job touches neither.
 - **Templates**: `.github/workflows/sync-docspace.yml`: the DocSpace room to
   `files/`, `images/` and `data/` in the bucket, then the same prerender and publish,
   since every page carries catalog data. Daily from `master`, or by hand (a dry run
