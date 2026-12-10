@@ -49,12 +49,11 @@ jobs:
           echo "DATA_TIME=$time" >> "$GITHUB_ENV"
 
       # Typechecks, builds the app and its server bundle, then writes every page
-      # (scripts/prerender.mjs). The editor signs in the browser, so its Document
-      # Server settings are baked in: the secret ends up public, see README.
+      # (scripts/prerender.mjs). Only the Document Server's URL is baked in: the API
+      # signs the editor's config (server/editor.ts).
       - name: Build and prerender
         env:
           DOCSERVICE_URL: ${{ vars.DOCSERVICE_URL }}
-          DOCSERVICE_SECRET: ${{ secrets.DOCSERVICE_SECRET }}
         run: npm run prerender
 
       - name: Publish

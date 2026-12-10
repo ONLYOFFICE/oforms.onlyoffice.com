@@ -39,17 +39,22 @@
  *   /dashboard/api/oforms          Desktop 9.0–9.4 (Strapi v4 shape)
  *   /dashboard/v2/api/*            DocSpace 4.0 (Strapi v5 shape)
  *   /api/strapi/*                  the same, by its own name
+ *   /api/editor-config             the editor page's signed Document Server config
  *
  * /api/upload and /api/editor-callback, whose answers never change, are answered by
  * cloudfront/api-request.js before a request gets here.
  *
- * Env: TEMPLATES_URL (the bucket; default https://static-oforms.onlyoffice.com).
+ * Env: TEMPLATES_URL (the bucket; default https://static-oforms.onlyoffice.com),
+ * DOCSERVICE_SECRET_ARN (server/editor.ts), PUBLIC_URL (the site's origin where no
+ * x-site-origin header names it: locally).
  */
+import { editorConfigFor } from "./editor";
 import { strapi } from "./strapi";
 
 interface IFunctionUrlEvent {
   rawPath: string;
   rawQueryString: string;
+  headers?: Record<string, string | undefined>;
   requestContext: { http: { method: string } };
 }
 
@@ -78,8 +83,55 @@ function strapiPath(pathname: string): string | null {
   return match ? match[1].split("/").filter(Boolean).join("/") : null;
 }
 
+// The origin the page was opened at, which api-request.js puts in x-site-origin: the
+// callback goes back to the same name, test or live. In the Lambda only https, as
+// CloudFront sends it; plain http to this machine only where server/index.ts runs the
+// handler, outside the Lambda runtime.
+const SITE_ORIGIN = process.env.AWS_LAMBDA_FUNCTION_NAME
+  ? /^https:\/\/[a-z0-9.-]+$/
+  : /^(?:https:\/\/[a-z0-9.-]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d{1,5})?)$/;
+
+function siteOrigin(event: IFunctionUrlEvent): string | null {
+  const origin =
+    event.headers?.["x-site-origin"] ??
+    (process.env.PUBLIC_URL || "").replace(/\/+$/, "");
+  return SITE_ORIGIN.test(origin) ? origin : null;
+}
+
+// Never cached: every answer carries a fresh document key.
+async function editorConfig(event: IFunctionUrlEvent): Promise<IResult> {
+  const noStore = { "cache-control": "no-store" };
+  if (event.requestContext.http.method !== "GET") {
+    return json(
+      405,
+      { error: "Method not allowed" },
+      { ...noStore, allow: "GET" },
+    );
+  }
+  const site = siteOrigin(event);
+  if (!site) {
+    console.error("[editor] no site origin");
+    return json(500, { error: "Not configured" }, noStore);
+  }
+  try {
+    const config = await editorConfigFor(
+      new URLSearchParams(event.rawQueryString),
+      site,
+    );
+    return config
+      ? json(200, config, noStore)
+      : json(404, { error: "Not found" }, noStore);
+  } catch (error) {
+    console.error("[editor]", error instanceof Error ? error.message : error);
+    return json(503, { error: "Unavailable" }, noStore);
+  }
+}
+
 export async function handler(event: IFunctionUrlEvent): Promise<IResult> {
-  const path = strapiPath(event.rawPath.replace(/\/+$/, ""));
+  const pathname = event.rawPath.replace(/\/+$/, "");
+  if (pathname === "/api/editor-config") return editorConfig(event);
+
+  const path = strapiPath(pathname);
   if (path === null) {
     return json(
       404,

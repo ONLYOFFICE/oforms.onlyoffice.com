@@ -29,7 +29,6 @@ jobs:
         env:
           PUBLIC_URL: https://${{ github.ref_name }}.${{ secrets.CLOUDFLARE_PROJECT_NAME }}.pages.dev
           DOCSERVICE_URL: ${{ vars.DOCSERVICE_URL }}
-          DOCSERVICE_SECRET: ${{ secrets.DOCSERVICE_SECRET }}
         run: npm run prerender
 
       - name: Deploy to Cloudflare Pages

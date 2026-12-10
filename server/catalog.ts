@@ -41,11 +41,23 @@
  */
 
 import { extOf, type IRoomRecord, type ITemplate } from "../src/types";
+import type { Locale } from "../src/locale";
 
 export { extOf, type ITemplate };
 
-// The order old clients got: English first.
-export const LOCALES = ["en", "fr", "de", "es", "pt", "it", "ja", "zh", "ar"];
+// The order old clients got: English first. Typed against the site's locales, so a
+// value found here is a Locale.
+export const LOCALES: readonly Locale[] = [
+  "en",
+  "fr",
+  "de",
+  "es",
+  "pt",
+  "it",
+  "ja",
+  "zh",
+  "ar",
+];
 
 // data/, files/ and images/ are siblings in the bucket.
 const ROOT = (
