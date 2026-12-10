@@ -221,12 +221,16 @@ canonicals and the sitemap; only `templates.onlyoffice.com` gets an indexable
   `files/`, `images/` and `data/` in the bucket, then the same prerender and publish,
   since every page carries catalog data. Daily from `master`, or by hand (a dry run
   by default).
+- **By hand**: `.github/workflows/deploy-embed.yml` runs the same prerender and
+  publish without a sync. Both workflows publish to the bucket and distributions in
+  the Gitea variables `AWS_BUCKET_URL` and `CF_DISTRIBUTION_ID` (shared by every
+  branch; today templates-embed.onlyoffice.com), not to the Jenkins stands.
 - **CloudFront**: `cloudfront/viewer-request.js` is the viewer-request function of the
   default behavior (it maps `/x` to `/x/index.html`, removes trailing slashes, and
   redirects the website's old paths), `/api/*` and `/dashboard/*` go to the API (see
-  "API"), and 403 and 404 serve `/404.html` with status 404. For templates.teamlab.info
-  the infrastructure repository sets all of it; production's distribution is still
-  set by hand.
+  "API"), and 403 and 404 serve `/404.html` with status 404. The infrastructure
+  repository sets all of it for both stands; the live distribution in front of the
+  Next app (`E18Y5OI4JS5NAJ`) is still set by hand.
 - Workflow settings: `DOCSERVICE_URL` (variable). The Document Server's JWT secret
   is the API's, in Secrets Manager (see "API").
 
