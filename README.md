@@ -222,17 +222,21 @@ canonicals and the sitemap; only `templates.onlyoffice.com` gets an indexable
   since every page carries catalog data. Daily from `master`, or by hand (a dry run
   by default).
 - **By hand**: `.github/workflows/deploy-embed.yml` runs the same prerender and
-  publish without a sync. Both workflows publish to the bucket and distributions in
-  the Gitea variables `AWS_BUCKET_URL` and `CF_DISTRIBUTION_ID` (shared by every
-  branch; today templates-embed.onlyoffice.com), not to the Jenkins stands.
+  publish without a sync. Both workflows publish from `master` only, to the
+  production stand in the Gitea variables `AWS_BUCKET_URL`
+  (`s3://content-templates.onlyoffice.com`) and `CF_DISTRIBUTION_ID`
+  (`ECUDW1V9SOEJ5`), which every branch shares; from another branch the sync only
+  syncs the files. templates.teamlab.info gets new catalogs with its next Jenkins
+  build.
 - **CloudFront**: `cloudfront/viewer-request.js` is the viewer-request function of the
   default behavior (it maps `/x` to `/x/index.html`, removes trailing slashes, and
   redirects the website's old paths), `/api/*` and `/dashboard/*` go to the API (see
   "API"), and 403 and 404 serve `/404.html` with status 404. The infrastructure
   repository sets all of it for both stands; the live distribution in front of the
   Next app (`E18Y5OI4JS5NAJ`) is still set by hand.
-- Workflow settings: `DOCSERVICE_URL` (variable). The Document Server's JWT secret
-  is the API's, in Secrets Manager (see "API").
+- Workflow settings: `AWS_BUCKET_URL`, `CF_DISTRIBUTION_ID` and `DOCSERVICE_URL`
+  (`https://oforms.docs.onlyoffice.com`; a build without it fails), variables. The
+  Document Server's JWT secret is the API's, in Secrets Manager (see "API").
 
 ### Cloudflare Pages
 
