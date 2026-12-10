@@ -1,16 +1,19 @@
-name: Deploy embed to S3
+name: Publish pages to S3
 
 on:
   workflow_dispatch:
 
-# Queued, not cancelled: two runs interleaving the two --delete syncs, or a run stopped
-# between them, leave index.html pointing at deleted assets. Needs Gitea >= 1.26.
+# Queued, not cancelled. A DocSpace sync publishing at the same time is harmless: assets
+# are never deleted on upload, so either run's pages find their bundle. Needs Gitea >= 1.26.
 concurrency:
   group: deploy-embed
   cancel-in-progress: false
 
 jobs:
   deploy:
+    # master's code only: AWS_BUCKET_URL and CF_DISTRIBUTION_ID are the production
+    # stand's and shared by every branch.
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -24,10 +27,9 @@ jobs:
         with:
           node-version: lts/*
           cache: npm
-          cache-dependency-path: embed/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install
-        working-directory: embed
         run: npm ci
 
       - name: Configure AWS credentials
@@ -47,37 +49,20 @@ jobs:
           time=$(aws s3api list-objects-v2 --bucket "${path%%/*}" --prefix "${prefix%files}data/" \
             --query 'max(Contents[].LastModified)' --output text)
           test "$time" != None
-          echo "EMBED_DATA_TIME=$time" >> "$GITHUB_ENV"
+          echo "DATA_TIME=$time" >> "$GITHUB_ENV"
 
-      # Also typechecks — the build script is `tsc --noEmit && vite build`.
-      - name: Build
-        working-directory: embed
-        run: npm run build
+      # Typechecks, builds the app and its server bundle, then writes every page
+      # (scripts/prerender.mjs). Only the Document Server's URL is baked in: the API
+      # signs the editor's config (server/editor.ts).
+      - name: Build and prerender
+        env:
+          DOCSERVICE_URL: ${{ vars.DOCSERVICE_URL }}
+        run: |
+          test -n "$DOCSERVICE_URL"
+          npm run prerender
 
-      # Mirrors static/_headers: asset filenames are content-hashed, so they can
-      # be cached forever; everything else (index.html) must revalidate. --delete
-      # with filters only removes objects matched by the filters, so the two
-      # syncs don't fight each other. The first deploy without embed-data/
-      # deletes the old catalogs; only this app read them.
-      - name: Sync hashed assets (immutable)
-        run: >-
-          aws s3 sync embed/dist "${{ vars.AWS_BUCKET_URL }}"
-          --delete
-          --exclude "*"
-          --include "assets/*"
-          --cache-control "public, max-age=31536000, immutable"
-
-      - name: Sync the rest (no cache)
-        run: >-
-          aws s3 sync embed/dist "${{ vars.AWS_BUCKET_URL }}"
-          --delete
-          --exclude "assets/*"
-          --cache-control "public, max-age=0, must-revalidate"
-
-      # Every deploy reuploads the whole site, so invalidate everything — one /*
-      # path counts as a single invalidation path anyway.
-      - name: Invalidate CloudFront
-        run: >-
-          aws cloudfront create-invalidation
-          --distribution-id "${{ vars.CF_DISTRIBUTION_ID }}"
-          --paths "/*"
+      - name: Publish
+        env:
+          AWS_BUCKET_URL: ${{ vars.AWS_BUCKET_URL }}
+          CF_DISTRIBUTION_ID: ${{ vars.CF_DISTRIBUTION_ID }}
+        run: scripts/publish.sh

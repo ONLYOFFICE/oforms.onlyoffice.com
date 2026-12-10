@@ -18,16 +18,18 @@ jobs:
         with:
           node-version: lts/*
           cache: npm
-          cache-dependency-path: embed/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install
-        working-directory: embed
         run: npm ci
 
-      # Also typechecks — the build script is `tsc --noEmit && vite build`.
-      - name: Build
-        working-directory: embed
-        run: npm run build
+      # Typechecks, builds and writes every page. A test host is not the production
+      # one, so its robots.txt disallows everything and its canonicals point at itself.
+      - name: Build and prerender
+        env:
+          PUBLIC_URL: https://${{ github.ref_name }}.${{ secrets.CLOUDFLARE_PROJECT_NAME }}.pages.dev
+          DOCSERVICE_URL: ${{ vars.DOCSERVICE_URL }}
+        run: npm run prerender
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
@@ -35,6 +37,6 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: >-
-            pages deploy embed/dist
+            pages deploy dist
             --project-name=${{ secrets.CLOUDFLARE_PROJECT_NAME }}
             --branch=${{ github.ref_name }}

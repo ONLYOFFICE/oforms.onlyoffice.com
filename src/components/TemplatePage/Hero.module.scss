@@ -1,0 +1,699 @@
+/*
+ * Copyright (C) Ascensio System SIA, 2009-2026
+ *
+ * This program is a free software product. You can redistribute it and/or
+ * modify it under the terms of the GNU Affero General Public License (AGPL)
+ * version 3 as published by the Free Software Foundation, together with the
+ * additional terms provided in the LICENSE file.
+ *
+ * This program is distributed WITHOUT ANY WARRANTY; without even the implied
+ * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. For
+ * details, see the GNU AGPL at: https://www.gnu.org/licenses/agpl-3.0.html
+ *
+ * You can contact Ascensio System SIA by email at info@onlyoffice.com
+ * or by postal mail at 20A-6 Ernesta Birznieka-Upisha Street, Riga,
+ * LV-1050, Latvia, European Union.
+ *
+ * The interactive user interfaces in modified versions of the Program
+ * are required to display Appropriate Legal Notices in accordance with
+ * Section 5 of the GNU AGPL version 3.
+ *
+ * No trademark rights are granted under this License.
+ *
+ * All non-code elements of the Product, including illustrations,
+ * icon sets, and technical writing content, are licensed under the
+ * Creative Commons Attribution-ShareAlike 4.0 International License:
+ * https://creativecommons.org/licenses/by-sa/4.0/legalcode
+ *
+ * This license applies only to such non-code elements and does not
+ * modify or replace the licensing terms applicable to the Program's
+ * source code, which remains licensed under the GNU Affero General
+ * Public License v3.
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@use "./media" as *;
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(440px, 664px) minmax(360px, 544px);
+  align-items: start;
+  gap: 92px;
+
+  @include below($tablet) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+
+    // The website puts the pages first on tablets, and the text first on phones.
+    > .slider {
+      order: -1;
+    }
+  }
+
+  @include below($mobile) {
+    gap: 20px;
+
+    > .slider {
+      order: 0;
+    }
+  }
+}
+
+.content {
+  min-width: 0;
+}
+
+.heading {
+  margin-block-end: 24px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 42px;
+  overflow-wrap: break-word;
+
+  @include below($tablet) {
+    margin-block-end: 16px;
+    font-size: 28px;
+    line-height: 38px;
+  }
+
+  @include below($mobile) {
+    margin-block-end: 12px;
+    font-size: 20px;
+    line-height: 28px;
+  }
+}
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-end: 32px;
+
+  @include below($tablet) {
+    gap: 6px;
+  }
+
+  @include below($mobile) {
+    gap: 4px;
+    margin-block-end: 20px;
+  }
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--form-hero-label-border-color);
+  border-radius: 3px;
+  padding: 3px 8px;
+  min-height: 28px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--form-hero-label-color);
+  background-color: var(--form-hero-label-background-color);
+
+  @include below($mobile) {
+    min-height: 26px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+
+.label-editable {
+  border-color: var(--form-hero-label-applications-border-color);
+  color: var(--form-hero-label-applications-color);
+  background-color: var(--form-hero-label-applications-background-color);
+}
+
+// The template's text and the CTA, one block each on the website.
+.description {
+  margin-block-end: 32px;
+  font-size: 18px;
+  line-height: 26px;
+
+  p:not(:last-child) {
+    margin-block-end: 8px;
+  }
+
+  p:last-child {
+    margin-block-start: 32px;
+  }
+
+  p:only-child {
+    margin-block-start: 0;
+  }
+
+  @include below($mobile) {
+    margin-block-end: 20px;
+    font-size: 16px;
+    line-height: 24px;
+
+    p:last-child {
+      margin-block-start: 20px;
+    }
+  }
+}
+
+.info {
+  border-block-end: 1px solid var(--form-hero-info-border-color);
+  padding-block-end: 40px;
+  margin-block-end: 40px;
+  font-size: 13px;
+  line-height: 18px;
+
+  @include below($tablet) {
+    padding-block-end: 36px;
+    margin-block-end: 36px;
+  }
+
+  @include below($mobile) {
+    padding-block-end: 22px;
+    margin-block-end: 22px;
+    font-size: 12px;
+    line-height: 20px;
+  }
+}
+
+.info-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+
+  &:not(:last-child) {
+    margin-block-end: 32px;
+
+    @include below($mobile) {
+      margin-block-end: 20px;
+    }
+  }
+
+  &:empty {
+    display: none;
+  }
+
+  @include below($tablet) {
+    gap: 12px;
+  }
+
+  @include below($mobile) {
+    gap: 8px;
+  }
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+}
+
+.info-size:not(:last-child) {
+  margin-inline-end: 20px;
+
+  @include below($mobile) {
+    margin-inline-end: 12px;
+  }
+}
+
+.info-label {
+  margin-inline-end: 8px;
+  color: var(--form-hero-info-label-color);
+}
+
+.info-link {
+  color: var(--form-accent-color);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Download as
+
+.download-as {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-block-end: 40px;
+
+  @include below($tablet) {
+    margin-block-end: 36px;
+  }
+
+  @include below($mobile) {
+    margin-block-end: 22px;
+  }
+}
+
+.download-as-heading {
+  margin-inline-end: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+
+  @include below($mobile) {
+    font-size: 13px;
+  }
+}
+
+.download-as-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+}
+
+.download-as-link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--form-accent-color);
+  text-decoration: underline;
+
+  &::before {
+    content: "";
+    margin-inline-end: 5px;
+    width: 24px;
+    height: 24px;
+    background: no-repeat center / contain;
+  }
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+.download-as-docx::before {
+  background-image: url("@public/images/templates/form/hero/docx.svg");
+}
+
+.download-as-xlsx::before {
+  background-image: url("@public/images/templates/form/hero/xlsx.svg");
+}
+
+.download-as-pptx::before {
+  background-image: url("@public/images/templates/form/hero/pptx.svg");
+}
+
+.download-as-pdf::before {
+  background-image: url("@public/images/templates/form/hero/pdf.svg");
+}
+
+.tooltip {
+  position: relative;
+  display: inline-flex;
+}
+
+.tooltip-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  margin-inline-start: 5px;
+  padding: 0;
+  color: var(--form-hero-tooltip-icon-color);
+  background-color: transparent;
+  transition: color 0.2s;
+
+  &:hover {
+    color: var(--form-hero-tooltip-icon-color-hover);
+  }
+}
+
+.tooltip-text {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-start: 0;
+  z-index: 10;
+  border-radius: 5px;
+  padding: 6px 8px;
+  width: max-content;
+  max-width: 210px;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--form-hero-tooltip-color);
+  background-color: var(--form-hero-tooltip-background-color);
+  // Not just invisible: a hidden box still widens a phone's page by 13px.
+  display: none;
+
+  // Opens toward the start, where a phone has the room.
+  @include below($mobile) {
+    inset-inline: auto 0;
+  }
+}
+
+.tooltip:hover .tooltip-text,
+.tooltip-button:focus-visible + .tooltip-text {
+  display: block;
+}
+
+// Fill out, Edit template
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-block-end: 40px;
+
+  @include below($tablet) {
+    gap: 12px;
+    margin-block-end: 36px;
+  }
+
+  @include below($mobile) {
+    flex-direction: column;
+    margin-block-end: 22px;
+  }
+}
+
+// Share
+
+.share {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 24px;
+}
+
+.share-heading {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--form-hero-info-label-color);
+  text-transform: uppercase;
+  word-break: keep-all;
+
+  @include below($mobile) {
+    font-size: 12px;
+    line-height: 20px;
+    letter-spacing: 1px;
+  }
+}
+
+.share-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.share-copy {
+  position: relative;
+}
+
+.share-button {
+  display: block;
+  border: none;
+  border-radius: 8px;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  background: var(--form-hero-share-button-background-color) no-repeat center;
+  mix-blend-mode: luminosity;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: var(--form-hero-share-button-background-color-hover);
+  }
+}
+
+.share-copy-link {
+  background-image: url("@public/images/templates/form/hero/copy.svg");
+  background-size: 27px 15px;
+}
+
+.share-check {
+  background-image: url("@public/images/templates/form/hero/check.svg");
+  background-size: 21px 19px;
+  mix-blend-mode: normal;
+  cursor: default;
+
+  &,
+  &:hover {
+    background-color: var(--form-hero-share-button-background-color-copied);
+  }
+}
+
+.share-mail {
+  background-image: url("@public/images/templates/form/hero/mail.svg");
+  background-size: 20px 16px;
+}
+
+.share-linkedin {
+  background-image: url("@public/images/templates/form/hero/linkedin.svg");
+  background-size: 24px 24px;
+}
+
+.share-facebook {
+  background-image: url("@public/images/templates/form/hero/facebook.svg");
+  background-size: 24px 24px;
+}
+
+.share-wechat {
+  background-image: url("@public/images/templates/form/hero/wechat.svg");
+  background-size: 24px 24px;
+}
+
+.share-weibo {
+  background-image: url("@public/images/templates/form/hero/weibo.svg");
+  background-size: 24px 24px;
+}
+
+.share-copied {
+  position: absolute;
+  top: 0;
+  inset-inline-start: calc(100% + 12px);
+  z-index: 1;
+  border-radius: 8px;
+  padding: 10px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--form-hero-share-copied-color);
+  background-color: var(--form-hero-share-copied-background-color);
+  white-space: nowrap;
+}
+
+// The pages: one per view, buttons outside the frame.
+
+.slider {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+
+  @include below($tablet) {
+    justify-self: center;
+    max-width: 544px;
+  }
+
+  @include below($tablet-s) {
+    max-width: 444px;
+  }
+
+  @include below($mobile) {
+    max-width: 262px;
+  }
+
+  @include below($mobile-s) {
+    max-width: 219px;
+  }
+}
+
+// Padded so the frames' shadows are not clipped by the scroll box.
+.slider-strip {
+  display: flex;
+  gap: 40px;
+  margin: -20px;
+  padding: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 20px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.slider-item {
+  flex: 0 0 100%;
+  border: 1px solid var(--form-hero-slider-item-border-color);
+  border-radius: 3px;
+  padding: 15px;
+  background-color: var(--form-hero-slider-item-background-color);
+  box-shadow: 0 5px 15px 0 var(--form-hero-slider-item-box-shadow-color);
+  scroll-snap-align: start;
+
+  @include below($mobile) {
+    border-radius: 2px;
+    padding: 5px 3px;
+  }
+}
+
+// The usual shapes (1024px wide) until the image loads, then its own: A4 portrait, A4
+// landscape for sheets, 16:9.
+.slider-img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto 1024 / 1448;
+  object-fit: contain;
+}
+
+.slider-img-xlsx {
+  aspect-ratio: auto 1024 / 724;
+}
+
+.slider-img-pptx {
+  aspect-ratio: auto 1024 / 576;
+}
+
+.slider-button {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  padding: 0;
+  width: 48px;
+  height: 48px;
+  color: var(--form-hero-slider-button-color);
+  background-color: transparent;
+  transform: translateY(-50%);
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.slider-prev {
+  inset-inline-start: -60px;
+
+  svg {
+    transform: rotate(180deg);
+  }
+
+  @include below($desktop) {
+    inset-inline-start: -50px;
+  }
+
+  @include below($tablet) {
+    inset-inline-start: -64px;
+  }
+
+  @include below($mobile) {
+    inset-inline-start: -52px;
+  }
+}
+
+.slider-next {
+  inset-inline-end: -60px;
+
+  @include below($desktop) {
+    inset-inline-end: -50px;
+  }
+
+  @include below($tablet) {
+    inset-inline-end: -64px;
+  }
+
+  @include below($mobile) {
+    inset-inline-end: -52px;
+  }
+}
+
+:global([dir="rtl"]) {
+  .slider-prev svg {
+    transform: none;
+  }
+
+  .slider-next svg {
+    transform: rotate(180deg);
+  }
+}
+
+// Desktop Editors not installed
+
+.modal {
+  border: none;
+  padding: 0;
+  width: calc(100% - 48px);
+  max-width: 600px;
+  background: transparent;
+  overflow: visible;
+
+  &::backdrop {
+    background-color: var(--form-modal-overlay-color);
+  }
+
+  @include below($mobile) {
+    width: calc(100% - 32px);
+  }
+}
+
+.modal-body {
+  position: relative;
+  border-radius: 12px;
+  padding-block: 32px;
+  padding-inline: 32px 56px;
+  color: var(--form-text-color);
+  background-color: var(--form-modal-background-color);
+  box-shadow: 0 20px 50px 0 var(--form-modal-box-shadow-color);
+
+  @include below($mobile) {
+    padding-block: 24px;
+    padding-inline: 24px 32px;
+  }
+}
+
+.modal-close {
+  position: absolute;
+  top: 32px;
+  inset-inline-end: 32px;
+  border: none;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  background: url("@public/images/ui/modal/cross.svg") no-repeat center / 24px;
+
+  @include below($mobile) {
+    top: 24px;
+    inset-inline-end: 24px;
+  }
+}
+
+.modal-heading {
+  position: relative;
+  margin-block-end: 16px;
+  padding-block-start: 120px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  color: var(--form-modal-heading-color);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    width: 96px;
+    height: 96px;
+    background: url("@public/images/templates/form/hero/not-installed.svg")
+      no-repeat center / contain;
+  }
+
+  @include below($mobile) {
+    font-size: 18px;
+    line-height: 26px;
+  }
+}
+
+.modal-text {
+  margin-block-end: 32px;
+  font-size: 16px;
+  line-height: 24px;
+
+  @include below($mobile) {
+    font-size: 14px;
+    line-height: 22px;
+  }
+}
