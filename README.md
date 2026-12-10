@@ -229,8 +229,9 @@ canonicals and the sitemap; only `templates.onlyoffice.com` gets an indexable
   syncs the files. templates.teamlab.info gets new catalogs with its next Jenkins
   build.
 - **CloudFront**: `cloudfront/viewer-request.js` is the viewer-request function of the
-  default behavior (it maps `/x` to `/x/index.html`, removes trailing slashes, and
-  redirects the website's old paths), `/api/*` and `/dashboard/*` go to the API (see
+  default behavior (it maps `/x` to `/x/index.html`, removes trailing slashes,
+  redirects `/en/<path>` to `/<path>`, and redirects the website's old paths under
+  any language prefix), `/api/*` and `/dashboard/*` go to the API (see
   "API"), and 403 and 404 serve `/404.html` with status 404. The infrastructure
   repository sets all of it for both stands; the live distribution in front of the
   Next app (`E18Y5OI4JS5NAJ`) is still set by hand.

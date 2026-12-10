@@ -8,12 +8,18 @@
 // as missing keys; the distribution's custom error response for 403 and 404 serves
 // /404.html with status 404.
 
+// The old type pages, under any language prefix as Next's i18n routing took them,
+// to the catalog filtered by type: the value of ?type=.
 var REDIRECTS = {
-  "/pdf-form-templates": "/?type=pdf",
-  "/document-templates": "/?type=docx",
-  "/spreadsheet-templates": "/?type=xlsx",
-  "/presentation-templates": "/?type=pptx",
+  "/pdf-form-templates": "pdf",
+  "/document-templates": "docx",
+  "/spreadsheet-templates": "xlsx",
+  "/presentation-templates": "pptx",
 };
+
+// The site's languages (src/locale.ts SUPPORTED). English has no prefix: the
+// website also answered /en/<path>, with the unprefixed page as its canonical.
+var LOCALE_PATH = /^\/(ar|de|en|es|fr|it|ja|pt|zh)(\/.*)?$/;
 
 function redirect(location) {
   return {
@@ -24,9 +30,11 @@ function redirect(location) {
 }
 
 // Values arrive as the browser sent them, already percent-encoded: passed on as is.
-function queryString(querystring) {
+// `skip` leaves one key out, for a redirect that sets it itself.
+function queryString(querystring, skip) {
   var parts = [];
   for (var key in querystring) {
+    if (key === skip) continue;
     var entry = querystring[key];
     var values = entry.multiValue ? entry.multiValue : [entry];
     for (var i = 0; i < values.length; i++) {
@@ -40,13 +48,27 @@ function handler(event) {
   var request = event.request;
   var uri = request.uri;
 
-  if (REDIRECTS[uri]) return redirect(REDIRECTS[uri]);
+  // The language's prefix ("" for English) and the path after it.
+  var match = LOCALE_PATH.exec(uri);
+  var prefix = match && match[1] !== "en" ? "/" + match[1] : "";
+  var path = match ? match[2] || "/" : uri;
+
+  var type = REDIRECTS[path];
+  if (type) {
+    var rest = queryString(request.querystring, "type");
+    return redirect(
+      (prefix || "/") + "?type=" + type + (rest ? "&" + rest.slice(1) : ""),
+    );
+  }
 
   // The website's search page is the catalog's search now.
-  if (uri === "/searchresult" || /^\/[a-z]{2}\/searchresult$/.test(uri)) {
+  if (path === "/searchresult") {
     var query = request.querystring.query;
-    var prefix = uri.length > "/searchresult".length ? uri.slice(0, 3) : "";
     return redirect((prefix || "/") + (query ? "?q=" + query.value : ""));
+  }
+
+  if (match && match[1] === "en") {
+    return redirect(path + queryString(request.querystring));
   }
 
   if (uri.length > 1 && uri.charAt(uri.length - 1) === "/") {
