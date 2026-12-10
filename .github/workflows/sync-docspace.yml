@@ -105,7 +105,6 @@ jobs:
         if: ${{ !cancelled() && !inputs.dry_run }}
         env:
           DOCSERVICE_URL: ${{ vars.DOCSERVICE_URL }}
-          DOCSERVICE_SECRET: ${{ secrets.DOCSERVICE_SECRET }}
         run: npm ci && npm run prerender
 
       - name: Publish

@@ -163,10 +163,8 @@ pipeline {
         cloud_front_distribution_id = "${cloud_front_distribution_id}"
       }
       steps {
-        withCredentials([usernamePassword(credentialsId: 'NEXT_PUBLIC_EDITOR_CREDS_TEST',
-                passwordVariable: 'DOCSERVICE_SECRET',
-                usernameVariable: 'editor_api_url'),
-                usernamePassword(credentialsId: 'aws_build_robot',
+        // No Document Server secret: the API signs the editor's config (server/editor.ts).
+        withCredentials([usernamePassword(credentialsId: 'aws_build_robot',
                 passwordVariable: 'secret_key',
                 usernameVariable: 'access_key')]) {
           sh '''
@@ -176,7 +174,6 @@ pipeline {
               -e PUBLIC_URL="$site_url" \
               -e SITE_URL="$next_public_main_site_base_domain" \
               -e DOCSERVICE_URL="$docservice_url" \
-              -e DOCSERVICE_SECRET \
               -v "$PWD":/app -w /app node:24-alpine \
               sh -c "npm ci && npm run prerender"
 

@@ -55,7 +55,8 @@ const DATA_VERSION = new Date(process.env.DATA_TIME || Date.now())
 
 // Origins allowed to talk to this page over postMessage. Desktop's start page runs
 // from onlyoffice://plugin/…; a file:// host reports origin "null".
-const HOST_ORIGINS = process.env.HOST_ORIGINS || "null,file://,onlyoffice://plugin";
+const HOST_ORIGINS =
+  process.env.HOST_ORIGINS || "null,file://,onlyoffice://plugin";
 
 // Where the site header and footer point their links, as on the website.
 const SITE_URL = process.env.SITE_URL || "https://www.onlyoffice.com";
@@ -80,12 +81,10 @@ export default defineConfig({
     "process.env.DATA_URL": JSON.stringify(DATA_URL),
     "process.env.HOST_ORIGINS": JSON.stringify(HOST_ORIGINS),
     "process.env.SITE_URL": JSON.stringify(SITE_URL),
-    // Public once built: the secret must be a Document Server's that serves only these templates.
+    // Where the editor page loads api.js from. Its JWT secret stays with the API
+    // (server/editor.ts), which signs the config.
     "process.env.DOCSERVICE_URL": JSON.stringify(
       process.env.DOCSERVICE_URL || "",
-    ),
-    "process.env.DOCSERVICE_SECRET": JSON.stringify(
-      process.env.DOCSERVICE_SECRET || "",
     ),
   },
 

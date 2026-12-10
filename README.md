@@ -96,11 +96,12 @@ so a framed page never fetches them. Their links point at `SITE_URL`
 (default `https://www.onlyoffice.com`).
 
 `/editor?lang=<ui>&formlang=<template's language>&filename=<slug>` fills a template
-online, as the website's "Fill out" did. The page signs the Document Server config
-itself (HS256 via Web Crypto), so it needs `DOCSERVICE_URL` and
-`DOCSERVICE_SECRET` at build time. **The secret ends up in the public
-bundle**: it must be a Document Server's that serves only these templates. Without
-the two settings the page says the template could not be loaded.
+online, as the website's "Fill out" did. The page loads Document Server's `api.js`
+from `DOCSERVICE_URL` (set at build time) and asks the API for the config
+(`/api/editor-config`, see "API"), which signs it with the Document Server's JWT
+secret: the secret never reaches the browser. Without either the page says the
+template could not be loaded, so a host without the API (Cloudflare Pages) cannot
+open the editor.
 
 ## Host bridge
 
@@ -145,19 +146,30 @@ What installed clients and Document Server still call, behind the site's CloudFr
 | `/dashboard/v2/api/*`, `/api/strapi/*` | DocSpace 4.0 (Strapi v5 shape) | Lambda |
 | `/api/upload` | DocSpace "Submit to gallery" | CloudFront Function |
 | `/api/editor-callback` | Document Server, after a fill-only session | CloudFront Function |
+| `/api/editor-config` | the editor page (`/editor`) | Lambda |
 
 `server/lambda.ts` is the Lambda (Function URL, Node 24): it answers the Strapi routes
 from the catalogs in the bucket, re-read every 10 minutes, with the Next site's
 answers byte for byte. Answers carry Strapi's 3-day `Cache-Control` for the clients,
 but CloudFront keeps them 10 minutes at most, so a sync reaches old Desktop and
 DocSpace within 20. `npm run build:lambda` bundles it into `dist-server/index.mjs`
-(~25 KB, no dependencies; handler `index.handler`). Env: `TEMPLATES_URL` (the bucket;
-default `https://static-oforms.onlyoffice.com`).
+(no dependencies; handler `index.handler`). Env: `TEMPLATES_URL` (the bucket;
+default `https://static-oforms.onlyoffice.com`), `DOCSERVICE_SECRET_ARN`.
+
+`/api/editor-config?filename=<slug>&lang=<template's language>&locale=<editor's
+language>` (`server/editor.ts`) answers the editor page with the Document Server
+config of a catalog template, fill-only, with a fresh document key, and signed (HS256)
+with the Document Server's JWT secret; `no-store`. The secret is read from Secrets
+Manager (`DOCSERVICE_SECRET_ARN`, with the SDK the Lambda runtime ships) once per
+instance; locally `DOCSERVICE_SECRET` gives it. Without it the route answers 503 and
+the Strapi routes go on. The callback goes to the origin the page was opened at, which
+`cloudfront/api-request.js` passes as `x-site-origin` (locally: `PUBLIC_URL`).
 
 `cloudfront/api-request.js` is the viewer-request function on the `/api/*` behavior:
 it answers the two POSTs, whose answers never change, so they never reach the
 Lambda, whose origin access control would want a signed body and whose payload limit
-is 6 MB.
+is 6 MB. On everything else it sets `x-site-origin` from Host, which the Lambda does
+not get.
 
 The Lambda, its Function URL and origin access control, both CloudFront Functions
 and, for templates.teamlab.info, the whole distribution are defined in the private
@@ -188,8 +200,8 @@ canonicals and the sitemap; only `templates.onlyoffice.com` gets an indexable
   pruned), pages `max-age=0, must-revalidate, s-maxage=31536000`, pages of removed
   templates deleted, CloudFront invalidated (`/*`).
 - **templates.teamlab.info**: Jenkins on `develop`, after the API Lambda: the same
-  prerender (in `node:24-alpine`, against `asc.docs.teamlab.info` with the secret of
-  `NEXT_PUBLIC_EDITOR_CREDS_TEST`) and `scripts/publish.sh` to
+  prerender (in `node:24-alpine`, with the editor on `asc.docs.teamlab.info`; its
+  secret is the API's) and `scripts/publish.sh` to
   `s3://content-templates.teamlab.info`, invalidating every distribution in
   `cloud_front_distribution_id` (`E3OQ4LKWZZXBRX`, plus the Terraform one while it is
   tested beside it). `CF_DISTRIBUTION_ID` of `publish.sh` takes several IDs,
@@ -204,8 +216,8 @@ canonicals and the sitemap; only `templates.onlyoffice.com` gets an indexable
   "API"), and 403 and 404 serve `/404.html` with status 404. For templates.teamlab.info
   the infrastructure repository sets all of it; production's distribution is still
   set by hand.
-- Workflow settings: `DOCSERVICE_URL` (variable) and `DOCSERVICE_SECRET`
-  (secret, though it ends up in the bundle; see "Opened directly").
+- Workflow settings: `DOCSERVICE_URL` (variable). The Document Server's JWT secret
+  is the API's, in Secrets Manager (see "API").
 
 ### Cloudflare Pages
 

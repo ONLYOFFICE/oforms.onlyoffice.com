@@ -19,6 +19,11 @@
 // `, \ or a stray % left raw, and Strapi's keys (`filters[name_form][$containsi]`,
 // `pagination[page]`) are full of them: browsers, Desktop's included, send them as
 // typed. The Lambda decodes the query, so it reads the same keys and values.
+//
+// Also names the site's origin in x-site-origin, which the Lambda cannot learn from
+// Host (the origin request policy drops it, since a Function URL refuses a Host it
+// does not own): the editor's signed config calls back to the name it was opened at.
+// Set here on every request, so a viewer's own x-site-origin never gets through.
 
 function reply(statusCode, contentType, body, headers) {
   var out = { "content-type": { value: contentType } };
@@ -139,5 +144,8 @@ function handler(event) {
       : reply(405, json, '{"error":1}', { allow: "POST" });
   }
   request.querystring = encodeQuery(request.querystring);
+  request.headers["x-site-origin"] = {
+    value: "https://" + request.headers.host.value,
+  };
   return request;
 }
