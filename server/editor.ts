@@ -42,9 +42,9 @@
  * or, to run locally, DOCSERVICE_SECRET itself.
  */
 import { createHmac, randomBytes } from "node:crypto";
-import { extOf, fileUrl, getCatalog, LOCALES, type ITemplate } from "./catalog";
+import { extOf, fileUrl, getCatalog, type ITemplate } from "./catalog";
 import type { TAllowedTypes } from "../src/types";
-import type { Locale } from "../src/locale";
+import { isLocale, type Locale } from "../src/locale";
 
 import enEmbed from "../public/locales/en/embed.json";
 import deEmbed from "../public/locales/de/embed.json";
@@ -147,9 +147,6 @@ function editorConfig(template: ITemplate, locale: Locale, site: string) {
     width: "100%",
   };
 }
-
-const isLocale = (value: string | null): value is Locale =>
-  !!value && (LOCALES as readonly string[]).includes(value);
 
 const locale = (value: string | null): Locale | null =>
   isLocale(value) ? value : null;
