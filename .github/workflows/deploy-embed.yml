@@ -1,4 +1,4 @@
-name: Deploy embed to S3
+name: Publish pages to S3
 
 on:
   workflow_dispatch:
@@ -11,6 +11,9 @@ concurrency:
 
 jobs:
   deploy:
+    # master's code only: AWS_BUCKET_URL and CF_DISTRIBUTION_ID are the production
+    # stand's and shared by every branch.
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -54,7 +57,9 @@ jobs:
       - name: Build and prerender
         env:
           DOCSERVICE_URL: ${{ vars.DOCSERVICE_URL }}
-        run: npm run prerender
+        run: |
+          test -n "$DOCSERVICE_URL"
+          npm run prerender
 
       - name: Publish
         env:

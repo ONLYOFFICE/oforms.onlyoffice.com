@@ -7,7 +7,7 @@
 /dist-server/
 /server/.env
 
-# jenkins: build.sh and Jenkinsfile are tracked; what the job writes beside them is not
+# jenkins: Jenkinsfile is tracked; what the job writes beside it is not
 /.jenkins/
 
 # misc

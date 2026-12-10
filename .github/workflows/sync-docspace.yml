@@ -1,4 +1,4 @@
-name: Sync embed templates from DocSpace
+name: Sync templates from DocSpace
 
 on:
   workflow_dispatch:
@@ -86,11 +86,14 @@ jobs:
           node scripts/sync-docspace.mjs ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.all && '--all' || '' }}
 
       # Every page carries catalog data (cards, template pages, the sitemap), so new
-      # catalogs mean new pages: rebuild and publish them all (~40 s of prerender). The
+      # catalogs mean new pages: rebuild and publish them all (~40 s of prerender).
+      # From master only: AWS_BUCKET_URL and CF_DISTRIBUTION_ID are the production
+      # stand's and shared by every branch, so a run from another branch syncs the
+      # files but publishes no pages of its own code. The
       # build reads the catalogs' upload time for their ?v= stamp. A sync with failed
       # previews still uploaded catalogs, hence !cancelled().
       - name: Read the catalogs' upload time
-        if: ${{ !cancelled() && !inputs.dry_run }}
+        if: ${{ !cancelled() && !inputs.dry_run && github.ref == 'refs/heads/master' }}
         env:
           FILES_BUCKET_URL: ${{ vars.FILES_BUCKET_URL }}
         run: |
@@ -102,13 +105,16 @@ jobs:
           echo "DATA_TIME=$time" >> "$GITHUB_ENV"
 
       - name: Rebuild every page
-        if: ${{ !cancelled() && !inputs.dry_run }}
+        if: ${{ !cancelled() && !inputs.dry_run && github.ref == 'refs/heads/master' }}
         env:
           DOCSERVICE_URL: ${{ vars.DOCSERVICE_URL }}
-        run: npm ci && npm run prerender
+        # Without it the editor page could not load api.js.
+        run: |
+          test -n "$DOCSERVICE_URL"
+          npm ci && npm run prerender
 
       - name: Publish
-        if: ${{ !cancelled() && !inputs.dry_run }}
+        if: ${{ !cancelled() && !inputs.dry_run && github.ref == 'refs/heads/master' }}
         env:
           AWS_BUCKET_URL: ${{ vars.AWS_BUCKET_URL }}
           CF_DISTRIBUTION_ID: ${{ vars.CF_DISTRIBUTION_ID }}
