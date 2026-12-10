@@ -43,6 +43,8 @@
  */
 import { createHmac, randomBytes } from "node:crypto";
 import { extOf, fileUrl, getCatalog, LOCALES, type ITemplate } from "./catalog";
+import type { TAllowedTypes } from "../src/types";
+import type { Locale } from "../src/locale";
 
 import enEmbed from "../public/locales/en/embed.json";
 import deEmbed from "../public/locales/de/embed.json";
@@ -55,7 +57,7 @@ import zhEmbed from "../public/locales/zh/embed.json";
 import arEmbed from "../public/locales/ar/embed.json";
 
 // What the page shows when Complete & Submit hands the visitor the filled form.
-const FORM_DOWNLOADING: Record<string, string> = {
+const FORM_DOWNLOADING: Record<Locale, string> = {
   en: enEmbed.FormDownloading,
   de: deEmbed.FormDownloading,
   fr: frEmbed.FormDownloading,
@@ -70,7 +72,7 @@ const FORM_DOWNLOADING: Record<string, string> = {
 // The same checks the website's server made before it signed anything.
 const FILENAME = /^[a-zA-Z0-9._-]{1,300}$/;
 
-const DOCUMENT_TYPES: Record<string, string> = {
+const DOCUMENT_TYPES: Record<TAllowedTypes, string> = {
   docx: "word",
   xlsx: "cell",
   pptx: "slide",
@@ -78,7 +80,7 @@ const DOCUMENT_TYPES: Record<string, string> = {
 };
 
 // Document Server's names where they are not the bare language code.
-const EDITOR_LANG: Record<string, string> = {
+const EDITOR_LANG: Partial<Record<Locale, string>> = {
   pt: "pt-br",
   zh: "zh-CN",
 };
@@ -120,7 +122,7 @@ function signJwt(payload: object, key: string): string {
 
 // A fresh key per visit: a shared one would put strangers filling the same form into
 // one co-editing session.
-function editorConfig(template: ITemplate, locale: string, site: string) {
+function editorConfig(template: ITemplate, locale: Locale, site: string) {
   const ext = extOf(template);
   return {
     document: {
@@ -146,8 +148,8 @@ function editorConfig(template: ITemplate, locale: string, site: string) {
   };
 }
 
-const locale = (value: string | null) =>
-  value && LOCALES.includes(value) ? value : null;
+const locale = (value: string | null): Locale | null =>
+  value && LOCALES.includes(value) ? (value as Locale) : null;
 
 /**
  * The signed config for ?filename=<slug>&lang=<template's language>&locale=<editor's

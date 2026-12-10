@@ -73,6 +73,12 @@ const stampVersion = () => ({
 export default defineConfig({
   plugins: [react(), stampVersion()],
 
+  // `npm run dev`: the API (the editor's signed config among it) from server/index.ts,
+  // `npm run build:server && npm run server` beside it. API_URL to point elsewhere.
+  server: {
+    proxy: { "/api": process.env.API_URL || "http://localhost:30000" },
+  },
+
   // Absolute: prerendered pages live in folders (`/de/<slug>/`), where `./assets`
   // would resolve under the page's own path.
   base: "/",

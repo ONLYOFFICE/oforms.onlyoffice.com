@@ -39,7 +39,8 @@
  * answers what cloudfront/api-request.js answers in front of the Lambda.
  *
  * Env: PORT (default 30000), TEMPLATES_URL, PUBLIC_URL (the site's origin, for the
- * upload answer); read from server/.env when present.
+ * upload answer and the editor's callback; without it, the name the request came to);
+ * read from server/.env when present.
  */
 import http from "node:http";
 import { handler } from "./lambda";
@@ -83,6 +84,9 @@ const server = http.createServer(async (req, res) => {
     rawPath: url.pathname,
     rawQueryString: url.search.slice(1),
     requestContext: { http: { method } },
+    // What api-request.js sets from Host. Behind Vite's dev-server proxy that Host is
+    // this server's own, which answers the callback too.
+    headers: { "x-site-origin": site || `http://${req.headers.host ?? ""}` },
   });
   res.writeHead(result.statusCode, result.headers).end(result.body);
 });

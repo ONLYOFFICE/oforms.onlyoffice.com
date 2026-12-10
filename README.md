@@ -39,6 +39,14 @@ npm run dev      # http://localhost:5173/ar  — 0.16 MB vs 1.6 MB for en, and R
 npm run build
 ```
 
+`/editor` needs the API as well: Vite proxies `/api` to `server/index.ts` on port
+30000 (`API_URL` to point elsewhere). Run it beside `npm run dev` with
+`DOCSERVICE_SECRET` in `server/.env`, and `DOCSERVICE_URL` for `npm run dev`:
+
+```bash
+npm run build:server && npm run server
+```
+
 ## Query parameters
 
 | Param | Meaning |
@@ -163,7 +171,8 @@ with the Document Server's JWT secret; `no-store`. The secret is read from Secre
 Manager (`DOCSERVICE_SECRET_ARN`, with the SDK the Lambda runtime ships) once per
 instance; locally `DOCSERVICE_SECRET` gives it. Without it the route answers 503 and
 the Strapi routes go on. The callback goes to the origin the page was opened at, which
-`cloudfront/api-request.js` passes as `x-site-origin` (locally: `PUBLIC_URL`).
+`cloudfront/api-request.js` passes as `x-site-origin` (locally: `PUBLIC_URL`, else
+`http://` and the Host the request came with, which only localhost may be).
 
 `cloudfront/api-request.js` is the viewer-request function on the `/api/*` behavior:
 it answers the two POSTs, whose answers never change, so they never reach the
@@ -178,8 +187,8 @@ infrastructure repository (`templates_onlyoffice`), which publishes
 Lambda's code (`aws lambda update-function-code`). `master` still runs the same handler
 as a container: `server/index.ts` serves it with `node:http` and answers the two POSTs
 itself (`npm run build:server`, then `npm run server` on port 30000; env `PORT`,
-`TEMPLATES_URL`, `PUBLIC_URL` for the upload answer, read from `server/.env` when
-present). It also runs the API locally.
+`TEMPLATES_URL`, `PUBLIC_URL` for the upload answer and the editor's callback, read
+from `server/.env` when present). It also runs the API locally.
 
 ## Deploy
 

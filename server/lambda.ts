@@ -84,8 +84,10 @@ function strapiPath(pathname: string): string | null {
 }
 
 // The origin the page was opened at, which api-request.js puts in x-site-origin: the
-// callback goes back to the same name, test or live.
-const SITE_ORIGIN = /^https:\/\/[a-z0-9.-]+$/;
+// callback goes back to the same name, test or live. Plain http only for this machine,
+// where server/index.ts runs the handler; behind CloudFront it is always https.
+const SITE_ORIGIN =
+  /^(?:https:\/\/[a-z0-9.-]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d{1,5})?)$/;
 
 function siteOrigin(event: IFunctionUrlEvent): string | null {
   const origin =
