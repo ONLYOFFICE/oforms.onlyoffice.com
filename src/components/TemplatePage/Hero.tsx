@@ -66,7 +66,8 @@ const dateFormats = new Map<string, Intl.DateTimeFormat>();
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * The website's "D MMMM YYYY" (dayjs), and "YYYY年MM月DD日" in ja and zh. UTC, or
+ * The website's "D MMMM YYYY" (dayjs), and in ja and zh year, month and day each
+ * followed by its CJK character, as the website writes them. UTC, or
  * the build's day and the reader's differ and hydration mismatches; `ar` pins its
  * digits, which CLDR has changed between the ICU versions Node and Chromium ship.
  */
