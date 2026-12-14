@@ -255,7 +255,7 @@ for (const locale of LOCALES) {
 
 const homeQuery = (locale, category = "") => ({
   q: "",
-  type: m.defaultType(),
+  type: "",
   category,
   purpose: "",
   locale,

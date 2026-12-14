@@ -35,7 +35,7 @@
 
 import { useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { defaultType, queryHref } from "../../query";
+import { queryHref } from "../../query";
 import { isRtlLocale, type Locale } from "../../locale";
 import { extOf, type ITemplate } from "../../types";
 import { Hero } from "./Hero";
@@ -81,7 +81,7 @@ const TemplatePage = ({
   const catalogHref = (patch: { type?: string; category?: string }) =>
     queryHref({
       q: "",
-      type: patch.type ?? defaultType(),
+      type: patch.type ?? "",
       category: patch.category ?? "",
       purpose: "",
       locale,

@@ -131,7 +131,7 @@ const Row = ({ templates, type, lang, onSelect, hrefOf }: IRowProps) => {
   );
 };
 
-/** The standalone start page: a row per format, in catalog order, of its first six or, on a category page, all. */
+/** The start page: a row per format, in catalog order, of its first six or, on a category page, all. */
 const Shelves = ({
   templates,
   lang,
