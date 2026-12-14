@@ -21,10 +21,34 @@ var REDIRECTS = {
 // website also answered /en/<path>, with the unprefixed page as its canonical.
 var LOCALE_PATH = /^\/(ar|de|en|es|fr|it|ja|pt|zh)(\/.*)?$/;
 
-function redirect(location) {
+// The catalog's old names. A page asked for at one of them moves to the same path,
+// query included, on the catalog's name. Only pages: /api/* and /dashboard/* are
+// other behaviors, which keep answering at every name for the clients that call
+// them there. A name a stand does not answer is never seen here.
+var MOVED_HOSTS = {
+  "oforms.teamlab.info": "https://templates.teamlab.info",
+  "oforms.onlyoffice.com": "https://templates.onlyoffice.com",
+};
+
+// 302 while the move is tested: browsers and search engines do not cache it.
+var MOVED_STATUS = 302;
+
+// Desktop before 8.3 keeps the old name, as the 2024 redirect
+// (redirect-oforms-to-templates) did; its reason was not recorded.
+function isOldDesktop(headers) {
+  var agent = headers["user-agent"] ? headers["user-agent"].value : "";
+  var match = /AscDesktopEditor\/(\d+)\.(\d+)/.exec(agent);
+  if (!match) return false;
+  var major = parseInt(match[1], 10);
+  var minor = parseInt(match[2], 10);
+  return major < 8 || (major === 8 && minor < 3);
+}
+
+function redirect(location, status) {
+  status = status || 301;
   return {
-    statusCode: 301,
-    statusDescription: "Moved Permanently",
+    statusCode: status,
+    statusDescription: status === 301 ? "Moved Permanently" : "Found",
     headers: { location: { value: location } },
   };
 }
@@ -47,6 +71,17 @@ function queryString(querystring, skip) {
 function handler(event) {
   var request = event.request;
   var uri = request.uri;
+
+  var host = request.headers.host
+    ? request.headers.host.value.toLowerCase()
+    : "";
+  var moved = MOVED_HOSTS[host];
+  if (moved && !isOldDesktop(request.headers)) {
+    return redirect(
+      moved + uri + queryString(request.querystring),
+      MOVED_STATUS,
+    );
+  }
 
   // The language's prefix ("" for English) and the path after it.
   var match = LOCALE_PATH.exec(uri);
