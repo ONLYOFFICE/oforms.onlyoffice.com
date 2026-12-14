@@ -50,6 +50,30 @@
           document.documentElement.dataset.desktop = "";
         } else if (window.self === window.top) {
           document.documentElement.dataset.standalone = "";
+          // Consent Mode before GTM: denied until src/site/Cookies.tsx stores a choice.
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () {
+            dataLayer.push(arguments);
+          };
+          gtag("consent", "default", {
+            necessary: "granted",
+            analytics_storage: "denied",
+            ad_storage: "denied",
+            ad_user_data: "denied",
+            ad_personalization: "denied",
+            security_storage: "granted",
+            functionality_storage: "denied",
+            personalization_storage: "denied",
+          });
+          var consent = document.cookie.match(/(?:^|; )cookie_preferences=([^;]*)/);
+          try {
+            if (consent) gtag("consent", "update", JSON.parse(decodeURIComponent(consent[1])));
+          } catch (e) {}
+          dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+          var gtm = document.createElement("script");
+          gtm.async = true;
+          gtm.src = "https://www.googletagmanager.com/gtm.js?id=GTM-5NW47TX";
+          document.head.appendChild(gtm);
           // The kit stores a closed announce line here; its placeholder then holds no space.
           try {
             if (localStorage.getItem("oo-advent-announce-closed")) {
@@ -131,6 +155,7 @@
     </script>
   </head>
   <body>
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5NW47TX" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

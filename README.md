@@ -103,6 +103,13 @@ in `src/site/` — and the whole document scrolls. They load as a separate chunk
 so a framed page never fetches them. Their links point at `SITE_URL`
 (default `https://www.onlyoffice.com`).
 
+Google Tag Manager (`GTM-5NW47TX`) loads from `index.html` on these pages only,
+under Consent Mode: everything but the necessary storage is denied until the visitor
+chooses in the cookie banner (`src/site/Cookies.tsx`), and a stored choice
+(`cookie_preferences`, one year) is replayed before GTM starts. The banner follows
+www.onlyoffice.com's, with its country from `SITE_URL/api/ip-geolocation`, and
+is not shown on the editor and form-submit pages.
+
 `/editor?lang=<ui>&formlang=<template's language>&filename=<slug>` fills a template
 online, as the website's "Fill out" did. The page loads Document Server's `api.js`
 from `DOCSERVICE_URL` (set at build time) and asks the API for the config

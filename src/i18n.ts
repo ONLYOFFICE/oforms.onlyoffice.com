@@ -37,8 +37,8 @@ import i18n, { type Resource, type ResourceLanguage } from "i18next";
 import { initReactI18next } from "react-i18next";
 import { FALLBACK, type Locale } from "./locale";
 
-// Only what this app renders. `common` and `main` were globbed and never read
-// — 11.8 KB across the 9 locales for nothing.
+// Only what every page renders. `main` was globbed and never read; `common`, the
+// cookie banner's, loads with it.
 export const NAMESPACES = [
   "MainTemplate",
   "SearchInput",
@@ -63,10 +63,11 @@ for (const [path, data] of Object.entries(modules)) {
   (resources[locale] ??= {} as ResourceLanguage)[namespace] = data;
 }
 
-// The standalone pages' own strings (template page, form submit, category headings):
+// The standalone pages' own strings (template page, form submit, category headings,
+// cookie banner):
 // a chunk per file, loaded with the page, so Desktop never downloads them.
 const pageModules = import.meta.glob(
-  "../public/locales/*/{form,form-submit,category-seo}.json",
+  "../public/locales/*/{form,form-submit,category-seo,common}.json",
   { import: "default" },
 ) as Record<string, () => Promise<Record<string, string>>>;
 
