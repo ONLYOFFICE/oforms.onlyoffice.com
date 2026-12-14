@@ -52,7 +52,7 @@ const allowedOr = (
 
 export interface ICatalogQuery {
   q: string;
-  /** `""` only standalone: the start page. */
+  /** `""` is the start page: a row per format. */
   type: string;
   category: string;
   purpose: string;
@@ -63,9 +63,6 @@ export interface ICatalogQuery {
 }
 
 const params = () => new URLSearchParams(window.location.search);
-
-// Standalone, no type is the start page: one row per format.
-export const defaultType = () => (isStandalone() ? "" : TYPE_ORDER[0]);
 
 /**
  * Browser only: the url, Desktop's language and the stored pick. Standalone, the
@@ -79,7 +76,7 @@ export function readQuery(): ICatalogQuery {
 
   return {
     q: (p.get("q") ?? "").trim(),
-    type: allowedOr(p.get("type"), TYPE_ORDER, defaultType()),
+    type: allowedOr(p.get("type"), TYPE_ORDER, ""),
     category:
       path?.slug && isCategory(path.slug)
         ? path.slug
@@ -98,7 +95,7 @@ export function readQuery(): ICatalogQuery {
 export function queryHref(query: ICatalogQuery): string {
   const search = new URLSearchParams();
   if (query.q) search.set("q", query.q);
-  if (query.type !== defaultType()) search.set("type", query.type);
+  if (query.type) search.set("type", query.type);
   if (query.purpose) search.set("purpose", query.purpose);
   if (query.lang) search.set("lang", query.lang);
   const rest = search.toString();

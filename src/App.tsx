@@ -255,8 +255,7 @@ const App = ({ initialQuery, initialCatalog }: IAppProps) => {
 
   const shown = isStart ? visible : visible.slice(0, limit);
 
-  // Not type: it always has a value, so Clear would silently move the user to
-  // Documents.
+  // Not type: tabs partition the catalog, they do not filter it.
   const hasFilters = query.q !== "" || category !== "" || query.purpose !== "";
 
   // A category page is headed by its own title, without the site name.
@@ -318,7 +317,6 @@ const App = ({ initialQuery, initialCatalog }: IAppProps) => {
           <TypeFilter
             selected={query.type}
             onSelect={(ext) => filter({ type: ext })}
-            withAll={standalone}
           />
         </div>
       </header>

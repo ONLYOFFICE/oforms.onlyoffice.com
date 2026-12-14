@@ -52,7 +52,7 @@ npm run build:server && npm run server
 | Param | Meaning |
 |---|---|
 | `q` | search term (substring on the template name), set by the host |
-| `type` | one of `docx,xlsx,pptx,pdf` — defaults to `docx`; opened directly, to the start page |
+| `type` | one of `docx,xlsx,pptx,pdf` — omitted is the start page, a row per format |
 | `purpose` | one of `business`, `personal` — omitted is both |
 | `category` | one category slug, e.g. `contracts-legal` |
 | `locale` | page language: `ar de en es fr it ja pt zh` |
@@ -73,7 +73,7 @@ The grid shows **one file type at a time** — no template exists in two formats
 so the tabs partition the catalog rather than filter it. `?type=` pins the
 opening tab.
 
-An unknown `type` falls back to `docx` (opened directly, to the start page), an unknown `purpose` to both.
+An unknown `type` falls back to the start page, an unknown `purpose` to both.
 
 Search is scoped to the active tab, and switching tab keeps the term.
 

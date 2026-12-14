@@ -41,34 +41,27 @@ import styles from "./TypeFilter.module.scss";
 interface ITypeFilterProps {
   selected: string;
   onSelect: (ext: string) => void;
-  /** Leads with an All tab, value `""`: the standalone start page. */
-  withAll?: boolean;
 }
 
 /**
  * One file type at a time. No template exists in two formats, so this is a
- * partition of the catalog rather than a choice — tabs, single-select. All is
- * not a filter but the start page, so only standalone has it.
+ * partition of the catalog rather than a choice — tabs, single-select. All, value
+ * `""`, is not a filter but the start page.
  */
-const TypeFilter = ({ selected, onSelect, withAll }: ITypeFilterProps) => {
+const TypeFilter = ({ selected, onSelect }: ITypeFilterProps) => {
   const { t } = useTranslation("MainTemplate");
 
   return (
     <div className={styles.tabs} role="tablist">
-      {withAll && (
-        <button
-          type="button"
-          role="tab"
-          aria-selected={selected === ""}
-          className={clsx(
-            styles.tab,
-            selected === "" && styles["tab-selected"],
-          )}
-          onClick={() => onSelect("")}
-        >
-          {t("AllTypes", { ns: "embed" })}
-        </button>
-      )}
+      <button
+        type="button"
+        role="tab"
+        aria-selected={selected === ""}
+        className={clsx(styles.tab, selected === "" && styles["tab-selected"])}
+        onClick={() => onSelect("")}
+      >
+        {t("AllTypes", { ns: "embed" })}
+      </button>
       {TYPE_ORDER.map((ext) => {
         const isSelected = ext === selected;
 

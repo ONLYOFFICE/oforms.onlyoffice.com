@@ -72,9 +72,9 @@
 
 // Six cards wrapped into 2–4 columns would leave a ragged second row; the start
 // page's rows scroll sideways instead, at the width the grid's columns start from.
-// From 1312px six fill the row as in the grid, and a category page's longer rows
-// scroll on from there.
-:global(:root[data-standalone]) .grid-shelf {
+// Standalone from 1312px six fill the row as in the grid, and a category page's
+// longer rows scroll on from there.
+.grid-shelf {
   grid-template-columns: none;
   grid-auto-flow: column;
   grid-auto-columns: 160px;
@@ -92,6 +92,16 @@
 }
 
 @media (min-width: 600px) {
+  .grid-shelf {
+    grid-auto-columns: 240px;
+  }
+
+  // The tab grid's 180px in the Desktop frame; standalone's 240px rule outranks it.
+  .grid-shelf.grid-docx,
+  .grid-shelf.grid-pdf {
+    grid-auto-columns: 180px;
+  }
+
   :global(:root[data-standalone]) .grid-shelf {
     grid-auto-columns: 240px;
   }

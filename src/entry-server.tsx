@@ -49,7 +49,6 @@ import { SiteFooter, SiteHeader } from "./site/Site";
 export { configureEnv, pageKey };
 export { catalogPath, isCategory, templatePath } from "./route";
 export { toTemplates } from "./data";
-export { defaultType } from "./query";
 
 const chrome = {
   Announce: SiteAnnounce,
