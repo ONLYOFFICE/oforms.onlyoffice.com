@@ -207,6 +207,18 @@ async function start(): Promise<void> {
     flushSync(() => root.render(tree));
   }
   delete document.documentElement.dataset.relang;
+
+  // A root of its own, after the page: the prerender never renders it, a frame never
+  // loads it. The editor is full screen and form-submit a step inside DocSpace.
+  if (isStandalone() && page.kind !== "editor" && page.kind !== "form-submit") {
+    void Promise.all([
+      import("./site/Cookies"),
+      loadPageStrings([locale], ["common"]),
+    ]).then(([{ Cookies }]) => {
+      const node = document.body.appendChild(document.createElement("div"));
+      createRoot(node).render(<Cookies />);
+    });
+  }
 }
 
 void start();
