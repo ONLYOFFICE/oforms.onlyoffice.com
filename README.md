@@ -126,11 +126,11 @@ Its own globals are another matter: Desktop injects `AscDesktopEditor` into this
 frame, so `openTemplate` is called natively and the message is only the
 fallback. `desktopVars.ts` is the one file that touches it.
 
-- **page → host:** `{type:"ready"}`, `{type:"openTemplate", file, template}`
+- **page → host:** `{type:"ready"}`, `{type:"openTemplate", url, name}`
 - **host → page:** `{type:"theme", value:"light"|"dark"}`, `{type:"locale", value}`
 
 Inbound origins are checked against `HOST_ORIGINS` (default
-`null,file://` — a `file://` host reports origin `"null"`).
+`null,file://,onlyoffice://plugin` — a `file://` host reports origin `"null"`).
 
 > Desktop grants this frame all 197 native methods, which it arguably should
 > not. `openTemplate` is the only one used, and it stays behind the boolean in
