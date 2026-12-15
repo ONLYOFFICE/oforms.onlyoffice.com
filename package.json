@@ -17,7 +17,7 @@
   "dependencies": {
     "clsx": "2.1.1",
     "i18next": "26.3.4",
-    "onlyoffice-react-ui-kit": "github:ONLYOFFICE/onlyoffice-react-ui-kit#f32468088fbe804df61abe8f0d32e64a0fde0421",
+    "onlyoffice-react-ui-kit": "github:ONLYOFFICE/onlyoffice-react-ui-kit#43f410fa50f8334949927c1975a393601dfd4d79",
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "react-i18next": "17.0.8"
@@ -34,6 +34,6 @@
     "vite": "^5.4.11"
   },
   "allowScripts": {
-    "github:ONLYOFFICE/onlyoffice-react-ui-kit#f32468088fbe804df61abe8f0d32e64a0fde0421": true
+    "github:ONLYOFFICE/onlyoffice-react-ui-kit#43f410fa50f8334949927c1975a393601dfd4d79": true
   }
 }
