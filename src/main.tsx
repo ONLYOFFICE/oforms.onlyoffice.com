@@ -207,6 +207,7 @@ async function start(): Promise<void> {
     flushSync(() => root.render(tree));
   }
   delete document.documentElement.dataset.relang;
+  delete document.documentElement.dataset.boot;
 
   // A root of its own, after the page: the prerender never renders it, a frame never
   // loads it. The editor is full screen and form-submit a step inside DocSpace.

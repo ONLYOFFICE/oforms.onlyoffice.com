@@ -72,11 +72,12 @@ export const notifyReady = (): void => send({ type: "ready" });
 // url's filename, which is a file id.
 export function requestOpenTemplate(template: ITemplate): void {
   const url = fileUrl(template);
-  const name = `${template.meta["card-title"]}.${extOf(template)}`;
+  const ext = extOf(template);
+  const name = `${template.meta["card-title"]}.${ext}`;
 
   // Desktop opens natively; every other host does it its own way.
   if (!openTemplateNatively(url, name)) {
-    send({ type: "openTemplate", url, name });
+    send({ type: "openTemplate", url, name, ext });
   }
 }
 

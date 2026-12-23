@@ -313,12 +313,14 @@ const App = ({ initialQuery, initialCatalog }: IAppProps) => {
           />
         </div>
 
-        <div className={styles["toolbar-types"]}>
-          <TypeFilter
-            selected={query.type}
-            onSelect={(ext) => filter({ type: ext })}
-          />
-        </div>
+        {!query.only && (
+          <div className={styles["toolbar-types"]}>
+            <TypeFilter
+              selected={query.type}
+              onSelect={(ext) => filter({ type: ext })}
+            />
+          </div>
+        )}
       </header>
 
       {/* Focusable because Chromium only made scrollers keyboard-focusable in

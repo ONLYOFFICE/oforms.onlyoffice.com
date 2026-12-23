@@ -53,6 +53,7 @@ npm run build:server && npm run server
 |---|---|
 | `q` | search term (substring on the template name), set by the host |
 | `type` | one of `docx,xlsx,pptx,pdf` — omitted is the start page, a row per format |
+| `only` | one of `docx,xlsx,pptx,pdf` — the only type shown: wins over `type`, and the tabs are hidden, so search, categories and `openTemplate` stay within it |
 | `purpose` | one of `business`, `personal` — omitted is both |
 | `category` | one category slug, e.g. `contracts-legal` |
 | `locale` | page language: `ar de en es fr it ja pt zh` |
@@ -126,7 +127,7 @@ Its own globals are another matter: Desktop injects `AscDesktopEditor` into this
 frame, so `openTemplate` is called natively and the message is only the
 fallback. `desktopVars.ts` is the one file that touches it.
 
-- **page → host:** `{type:"ready"}`, `{type:"openTemplate", url, name}`
+- **page → host:** `{type:"ready"}`, `{type:"openTemplate", url, name, ext}` (`ext`: `docx`, `xlsx`, `pptx` or `pdf`)
 - **host → page:** `{type:"theme", value:"light"|"dark"}`, `{type:"locale", value}`
 
 Inbound origins are checked against `HOST_ORIGINS` (default

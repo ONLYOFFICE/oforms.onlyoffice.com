@@ -54,6 +54,8 @@ export interface ICatalogQuery {
   q: string;
   /** `""` is the start page: a row per format. */
   type: string;
+  /** `?only=`: the host allows this type alone, so `type` is fixed and no tabs show. */
+  only?: string;
   category: string;
   purpose: string;
   /** The page's language: UI strings, `lang`, `dir`. */
@@ -72,11 +74,13 @@ const params = () => new URLSearchParams(window.location.search);
 export function readQuery(): ICatalogQuery {
   const p = params();
   const lang = p.get("lang");
+  const only = allowedOr(p.get("only"), TYPE_ORDER, "");
   const path = isStandalone() ? parsePath(window.location.pathname) : null;
 
   return {
     q: (p.get("q") ?? "").trim(),
-    type: allowedOr(p.get("type"), TYPE_ORDER, ""),
+    type: only || allowedOr(p.get("type"), TYPE_ORDER, ""),
+    only,
     category:
       path?.slug && isCategory(path.slug)
         ? path.slug
