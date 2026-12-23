@@ -92,6 +92,14 @@
             document.documentElement.dataset.relang = "";
           }
         }
+        // The prerendered page is the home's; main.tsx replaces it in a frame, and for
+        // `?only=`, which no page is prerendered with, so it would paint other formats.
+        if (
+          !("standalone" in document.documentElement.dataset) ||
+          new URLSearchParams(location.search).has("only")
+        ) {
+          document.documentElement.dataset.boot = "";
+        }
         var theme =
           window.RendererProcessVariable && window.RendererProcessVariable.theme;
         if (theme && theme.type === "dark") {
@@ -101,6 +109,7 @@
     </script>
     <!-- Shown anyway after 3 s, should the bundle fail. -->
     <style>
+      [data-boot] #root,
       [data-relang] #root {
         visibility: hidden;
         animation: relang 0s 3s forwards;
